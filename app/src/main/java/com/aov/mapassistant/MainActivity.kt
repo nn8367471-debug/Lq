@@ -161,6 +161,25 @@ class MainActivity : Activity() {
             output.text = "BẢN ĐỒ GHI CHÚ\\n\\nĐã đặt $count điểm đánh dấu nguy hiểm. Đây là điểm bạn tự đánh dấu, không phải vị trí địch được nhận diện tự động."
         }
         page.addView(interactiveMap, LinearLayout.LayoutParams(-1, dp(220)))
+        val routeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val routeLabels = arrayOf("GANK TRÊN", "GANK GIỮA", "GANK DƯỚI", "RÚT LUI")
+        routeLabels.forEachIndexed { index, label ->
+            val routeButton = TextView(this).apply {
+                text = label
+                textSize = 8f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                background = gradient(Color.rgb(20, 91, 139), Color.rgb(10, 38, 73), 9)
+                setPadding(dp(3), dp(10), dp(3), dp(10))
+                setOnClickListener {
+                    interactiveMap.setRoute(index)
+                    output.text = "ĐƯỜNG ĐI ĐỀ XUẤT: $label\\n\\nĐây là tuyến minh họa trên sơ đồ, không phải đường đi được nhận diện từ trận đấu. Kiểm tra minimap và đồng đội trước khi di chuyển."
+                }
+            }
+            routeRow.addView(routeButton, LinearLayout.LayoutParams(0, -2, 1f).apply { if (index < 3) marginEnd = dp(4) })
+        }
+        page.addView(routeRow, margin(top = 7, bottom = 7))
         page.addView(text("CHẠM BẢN ĐỒ: ĐÁNH DẤU NGUY HIỂM  •  NHẤN GIỮ: XÓA TẤT CẢ ĐIỂM", 9f, cyan, true).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(7), 0, dp(2))
@@ -558,7 +577,12 @@ class MainActivity : Activity() {
     ) : View(context) {
         private val markers = mutableListOf<Pair<Float, Float>>()
         private var downAt = 0L
+        private var selectedRoute = -1
         private val paint = Paint(3)
+        fun setRoute(route: Int) {
+            selectedRoute = route
+            invalidate()
+        }
         init {
             val raw = context.getSharedPreferences("aov_map_notes", android.content.Context.MODE_PRIVATE)
                 .getString("danger_markers", "") ?: ""
@@ -598,6 +622,32 @@ class MainActivity : Activity() {
                 moveTo(w * .08f, h * .50f); lineTo(w * .92f, h * .50f)
             }
             canvas.drawPath(path, roads)
+            if (selectedRoute >= 0) {
+                val routePaint = Paint(3).apply {
+                    color = Color.rgb(64, 231, 255)
+                    style = Paint.Style.STROKE
+                    strokeWidth = 9f
+                    strokeCap = Paint.Cap.ROUND
+                    pathEffect = android.graphics.DashPathEffect(floatArrayOf(16f, 9f), 0f)
+                }
+                val routePath = Path()
+                when (selectedRoute) {
+                    0 -> { routePath.moveTo(w * .12f, h * .88f); routePath.lineTo(w * .36f, h * .64f); routePath.lineTo(w * .63f, h * .38f); routePath.lineTo(w * .88f, h * .12f) }
+                    1 -> { routePath.moveTo(w * .12f, h * .88f); routePath.lineTo(w * .5f, h * .5f); routePath.lineTo(w * .88f, h * .12f) }
+                    2 -> { routePath.moveTo(w * .12f, h * .88f); routePath.lineTo(w * .38f, h * .65f); routePath.lineTo(w * .62f, h * .75f); routePath.lineTo(w * .88f, h * .88f) }
+                    3 -> { routePath.moveTo(w * .58f, h * .48f); routePath.lineTo(w * .35f, h * .68f); routePath.lineTo(w * .12f, h * .88f) }
+                }
+                canvas.drawPath(routePath, routePaint)
+                routePaint.pathEffect = null
+                routePaint.style = Paint.Style.FILL
+                val end = when (selectedRoute) {
+                    0 -> w * .88f to h * .12f
+                    1 -> w * .88f to h * .12f
+                    2 -> w * .88f to h * .88f
+                    else -> w * .12f to h * .88f
+                }
+                canvas.drawCircle(end.first, end.second, 12f, routePaint)
+            }
             dot(canvas, w * .12f, h * .88f, Color.rgb(55, 174, 255))
             dot(canvas, w * .12f, h * .12f, Color.rgb(55, 174, 255))
             dot(canvas, w * .88f, h * .12f, Color.rgb(255, 76, 97))
