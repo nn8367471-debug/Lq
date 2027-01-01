@@ -230,18 +230,15 @@ class FloatingMenuService : Service() {
                 selectedAction?.background = actionBackground()
                 selectedAction = it as? TextView
                 selectedAction?.background = selectedActionBackground()
-                if (label == "TƯỚNG") {
-                    showHeroAssistDialog()
-                } else {
-                    adviceCard?.text = "$label\n\n$message"
-                    adviceCard?.visibility = View.VISIBLE
-                    root?.let { wm.updateViewLayout(it, params) }
-                }
+                adviceCard?.text = "$label\n\n$message"
+                adviceCard?.visibility = View.VISIBLE
+                root?.let { wm.updateViewLayout(it, params) }
+                if (label == "TƯỚNG") showHeroAssistDialog()
             }
         }
         val lp = FrameLayout.LayoutParams(actionButtonWidth, dp(50), gravityFlags).apply {
-            if (gravityFlags and Gravity.END == Gravity.END) rightMargin = marginX else leftMargin = marginX
-            topMargin = marginY
+            if (gravityFlags and Gravity.END == Gravity.END) rightMargin = dp(marginX) else leftMargin = dp(marginX)
+            topMargin = dp(marginY)
         }
         parent.addView(item, lp)
     }
@@ -343,7 +340,6 @@ class FloatingMenuService : Service() {
         expanded = true
         for (i in 0 until view.childCount - 1) view.getChildAt(i).visibility = View.VISIBLE
         view.getChildAt(view.childCount - 1).visibility = View.GONE
-        adviceCard?.visibility = View.VISIBLE
         params.width = expandedMenuWidth
         params.height = dp(650)
         params.x = params.x.coerceAtMost((resources.displayMetrics.widthPixels - params.width).coerceAtLeast(0))
