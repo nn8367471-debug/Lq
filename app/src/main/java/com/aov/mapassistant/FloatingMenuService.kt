@@ -236,8 +236,15 @@ class FloatingMenuService : Service() {
                         root?.let { wm.updateViewLayout(it, params) }
                     }
                     .setNegativeButton("QUAY LẠI", null)
+                    .setNeutralButton("HỎI CHATGPT", null)
                     .create()
-                situationDialog.setOnShowListener { situationDialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
+                situationDialog.setOnShowListener {
+                    situationDialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+                    situationDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                        shareHeroSituation(heroes[heroIndex], situations[situationIndex])
+                        situationDialog.dismiss()
+                    }
+                }
                 situationDialog.show()
                 situationDialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
             }
@@ -246,6 +253,17 @@ class FloatingMenuService : Service() {
         dialog.setOnShowListener { dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
         dialog.show()
         dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+    }
+
+    private fun shareHeroSituation(hero: String, situation: String) {
+        val prompt = "Bạn là trợ lý chiến thuật Liên Quân Mobile. Tôi đang chơi $hero và gặp tình huống: $situation. Hãy hỏi thêm những thông tin còn thiếu nếu cần, sau đó đưa ra 1-3 hành động ưu tiên ngay lúc này. Xem xét vị trí đồng đội, máu, kỹ năng đang hồi, lính, mục tiêu lớn và vị trí cuối cùng nhìn thấy của đối thủ. Phân biệt điều chắc chắn với giả định; không bịa dữ liệu trận đấu. Trả lời ngắn gọn bằng tiếng Việt."
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, prompt)
+        }
+        val chooser = Intent.createChooser(sendIntent, "Gửi tình huống sang ChatGPT hoặc ứng dụng khác")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(chooser)
     }
 
     private fun toggle() {
