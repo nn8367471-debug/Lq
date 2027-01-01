@@ -275,6 +275,13 @@ class FloatingMenuService : Service() {
                 background = selectedActionBackground()
             }
             setOnClickListener {
+                // TƯỚNG là mục mở trợ lý, không phải công tắc: luôn mở và giữ menu nổi.
+                if (label == "TƯỚNG") {
+                    adviceCard?.text = "TRỢ LÝ TƯỚNG\\nChọn tướng và tình huống để xem hướng xử lý."
+                    adviceCard?.visibility = View.VISIBLE
+                    openFeature(label)
+                    return@setOnClickListener
+                }
                 val nowEnabled = if (enabledActions.contains(label)) {
                     enabledActions.remove(label)
                     false
@@ -445,7 +452,7 @@ class FloatingMenuService : Service() {
     }
 
     private fun showHeroAssistDialog() {
-        val heroes = arrayOf("Florentino", "Zuka", "Veres", "Butterfly", "Aoi")
+        val heroes = arrayOf("Florentino", "Zuka", "Veres", "Butterfly", "Aoi", "Bijan", "Elsu")
         val situations = arrayOf("ĐI ĐƯỜNG / FARM", "TRAO ĐỔI / GANK", "GIAO TRANH TỔNG", "ĐANG THUA / THIẾU TIỀN", "MẤT DẤU ĐỊCH", "ĐANG DẪN TRƯỚC")
         val advice = arrayOf(
             arrayOf(
@@ -487,6 +494,22 @@ class FloatingMenuService : Service() {
                 "Farm phần rừng an toàn, phối hợp cùng đồng đội và tránh xâm lăng khi thiếu tầm nhìn. Chỉ gank khi có góc vào và ra.",
                 "Không móc dây vào bụi tối để kiểm tra. Ping vị trí cuối cùng thấy địch và chọn đường di chuyển an toàn.",
                 "Dùng cơ động để tạo áp lực ở cánh hoặc bắt mục tiêu lẻ khi có thông tin. Đừng dùng hết kỹ năng di chuyển nếu sắp tranh mục tiêu."
+            ),
+            arrayOf(
+                "Ưu tiên dọn lính và quan sát hai cánh. Chỉ dùng chiêu cuối khi đã xác định hướng đến và đồng đội có thể phối hợp.",
+                "Báo trước đường di chuyển bằng ping; chọn điểm đáp có đồng đội hỗ trợ và tránh đáp vào vùng tối chưa kiểm tra.",
+                "Dùng khả năng mở giao tranh để tạo lợi thế quân số, nhưng chờ đồng đội sẵn sàng. Không tự mở khi chủ lực còn xa.",
+                "Giữ đường an toàn, farm gần trụ và dùng chiêu cuối để hỗ trợ từ xa khi có thông tin rõ.",
+                "Không bay vào khu vực mất tầm nhìn chỉ để tìm đối thủ. Ghi nhận vị trí cuối cùng thấy địch và báo đồng đội.",
+                "Tận dụng quyền di chuyển để tạo áp lực ở cánh hoặc hỗ trợ mục tiêu; luôn tính đường đáp và đường rút."
+            ),
+            arrayOf(
+                "Giữ vị trí sau tuyến trước, dùng tầm nhìn và bẫy để kiểm soát lối vào; không đứng lộ ở cùng một chỗ quá lâu.",
+                "Chỉ ngắm bắn khi có khoảng trống và đồng đội che chắn. Nếu đối thủ áp sát, ưu tiên đổi vị trí thay vì cố ngắm.",
+                "Đánh mục tiêu an toàn trong tầm, đặt bẫy ở lối di chuyển hợp lý và giữ khoảng cách với sát thủ.",
+                "Ưu tiên farm an toàn, tránh đứng cao khi không thấy sát thủ đối phương; phối hợp đồng đội để lấy lại tầm nhìn.",
+                "Dùng bẫy và thông tin nhìn thấy để cảnh báo đường nguy hiểm; không suy đoán vị trí địch đã khuất.",
+                "Tận dụng tầm bắn để cấu rỉa trước mục tiêu, nhưng đổi vị trí sau khi lộ vị trí và giữ kỹ năng tự bảo vệ."
             )
         )
         val dialog = AlertDialog.Builder(this)
@@ -508,20 +531,18 @@ class FloatingMenuService : Service() {
                     .setNeutralButton("HỎI CHATGPT", null)
                     .create()
                 situationDialog.setOnShowListener {
-                    situationDialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
                     situationDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
                         shareHeroSituation(heroes[heroIndex], selectedSituation)
                         situationDialog.dismiss()
                     }
                 }
-                situationDialog.show()
                 situationDialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+                situationDialog.show()
             }
             .setNegativeButton("ĐÓNG", null)
             .create()
-        dialog.setOnShowListener { dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
-        dialog.show()
         dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+        dialog.show()
     }
 
     private fun shareHeroSituation(hero: String, situation: String) {
