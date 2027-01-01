@@ -16,6 +16,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Switch
 
 class MainActivity : Activity() {
     private val pickImageRequest = 701
@@ -177,6 +178,29 @@ class MainActivity : Activity() {
         page.addView(text("CHỌN TƯỚNG ĐỂ XEM HƯỚNG DẪN", 14f, Color.WHITE, true).apply {
             setPadding(dp(2), 0, 0, dp(10))
         })
+        page.addView(text("BẬT / TẮT TRỢ LÝ THEO TƯỚNG", 10f, cyan, true).apply {
+            setPadding(dp(2), 0, 0, dp(7))
+        })
+        val assistRow1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        assistRow1.addView(heroToggle("Florentino"), LinearLayout.LayoutParams(0, -2, 1f))
+        assistRow1.addView(heroToggle("Bijan"), LinearLayout.LayoutParams(0, -2, 1f))
+        page.addView(assistRow1)
+        val assistRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        assistRow2.addView(heroToggle("Elsu"), LinearLayout.LayoutParams(0, -2, 1f))
+        assistRow2.addView(heroToggle("Yue"), LinearLayout.LayoutParams(0, -2, 1f))
+        page.addView(assistRow2)
+        val assistRow3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        assistRow3.addView(heroToggle("Grakk"), LinearLayout.LayoutParams(0, -2, 1f))
+        assistRow3.addView(heroToggle("Zuka"), LinearLayout.LayoutParams(0, -2, 1f))
+        page.addView(assistRow3)
+        val assistRow4 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        assistRow4.addView(heroToggle("Veres"), LinearLayout.LayoutParams(0, -2, 1f))
+        assistRow4.addView(heroToggle("Butterfly"), LinearLayout.LayoutParams(0, -2, 1f))
+        page.addView(assistRow4)
+        val assistRow5 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        assistRow5.addView(heroToggle("Aoi"), LinearLayout.LayoutParams(0, -2, 1f))
+        assistRow5.addView(View(this), LinearLayout.LayoutParams(0, -2, 1f))
+        page.addView(assistRow5)
         val heroRow1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         heroRow1.addView(heroButton("FLORENTINO", "ĐƯỜNG TRÊN", "Giữ nhịp nhặt hoa, canh hướng lướt theo vị trí hoa. Đừng tung chiêu cuối khi chưa có góc tiếp cận; sau khi lao vào phải xác định đường rút."), weight())
         heroRow1.addView(heroButton("ZUKA", "ĐƯỜNG TRÊN", "Dùng kỹ năng áp sát để trao đổi nhanh rồi rút. Sau khi có lợi thế, kiểm tra rừng đối thủ trước khi đẩy cao; đừng đuổi mục tiêu vào vùng tối."), weight())
@@ -284,7 +308,25 @@ class MainActivity : Activity() {
         addView(text(role, 9f, cyan, true).apply { setPadding(0, dp(4), 0, dp(6)) })
         addView(text("XEM HƯỚNG DẪN  ↗", 9f, cyan, true))
         setOnClickListener {
-            output.text = "▸  $name  /  $role\n\n$guide\n\nGợi ý luyện tập thủ công; không tự điều khiển nhân vật."
+            val key = "hero_assist_" + name.lowercase().replace(" ", "_")
+            val enabled = getSharedPreferences("aov_settings", MODE_PRIVATE).getBoolean(key, true)
+            output.text = if (enabled) {
+                "▸  $name  /  $role\n\n$guide\n\nGợi ý luyện tập thủ công; không tự điều khiển nhân vật."
+            } else {
+                "▸  Trợ lý $name đang tắt. Bật lại trong mục BẬT / TẮT TRỢ LÝ THEO TƯỚNG."
+            }
+        }
+    }
+
+    private fun heroToggle(name: String) = Switch(this).apply {
+        text = name
+        textSize = 11f
+        setTextColor(Color.WHITE)
+        val key = "hero_assist_" + name.lowercase().replace(" ", "_")
+        isChecked = getSharedPreferences("aov_settings", MODE_PRIVATE).getBoolean(key, true)
+        setOnCheckedChangeListener { _, enabled ->
+            getSharedPreferences("aov_settings", MODE_PRIVATE).edit().putBoolean(key, enabled).apply()
+            output.text = "Trợ lý $name đã " + if (enabled) "được bật." else "đã tắt."
         }
     }
 
