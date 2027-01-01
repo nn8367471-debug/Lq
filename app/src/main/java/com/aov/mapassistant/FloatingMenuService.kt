@@ -234,15 +234,17 @@ class FloatingMenuService : Service() {
             topMargin = dp(8); rightMargin = dp(8)
         })
 
-        val orb = TextView(this).apply {
-            text = "AOV\nAI"
-            textSize = 12f
-            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            background = orbBackground()
+        val orb = ImageView(this).apply {
+            setImageResource(R.drawable.aov_menu_avatar)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(14, 12, 38))
+                setStroke(dp(3), Color.rgb(190, 90, 255))
+            }
+            clipToOutline = true
             elevation = dp(10).toFloat()
-            contentDescription = "Mở menu chiến thuật"
+            contentDescription = "Avatar trợ lý chiến thuật - chạm để mở menu"
             isClickable = true
             isFocusable = false
             setOnTouchListener(dragListener())
