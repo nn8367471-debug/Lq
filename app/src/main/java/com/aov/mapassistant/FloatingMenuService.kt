@@ -1,6 +1,10 @@
 package com.aov.mapassistant
 
 import android.app.AlertDialog
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.graphics.Color
@@ -8,6 +12,8 @@ import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.IBinder
+import android.os.Build
+import android.content.pm.ServiceInfo
 import android.os.CountDownTimer
 import android.view.Gravity
 import android.text.method.ScrollingMovementMethod
@@ -38,8 +44,44 @@ class FloatingMenuService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private fun promoteToForeground() {
+        val channelId = "aov_floating_hud"
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= 26) {
+            val channel = NotificationChannel(
+                channelId,
+                "AOV floating assistant",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Keeps the user-enabled tactical overlay available over the game."
+                setShowBadge(false)
+            }
+            manager.createNotificationChannel(channel)
+        }
+        val openApp = PendingIntent.getActivity(
+            this,
+            1001,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = Notification.Builder(this, channelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("AOV Map Assistant đang chạy")
+            .setContentText("Menu nổi được giữ hoạt động khi bạn chuyển sang game.")
+            .setContentIntent(openApp)
+            .setOngoing(true)
+            .setCategory(Notification.CATEGORY_SERVICE)
+            .build()
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(1001, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(1001, notification)
+        }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (root != null) return START_NOT_STICKY
+        promoteToForeground()
+        if (root != null) return START_STICKY
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         touchSlop = ViewConfiguration.get(this).scaledTouchSlop
         params = WindowManager.LayoutParams(
@@ -208,7 +250,7 @@ class FloatingMenuService : Service() {
         hud.addView(orb, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
         root = hud
         wm.addView(hud, params)
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
     private fun addAction(parent: FrameLayout, icon: String, label: String, message: String,
