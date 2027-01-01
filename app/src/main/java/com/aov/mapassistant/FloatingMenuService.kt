@@ -8,6 +8,7 @@ import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.IBinder
+import android.os.CountDownTimer
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -25,6 +26,9 @@ class FloatingMenuService : Service() {
     private var expanded = false
     private var touchSlop = 8
     private var adviceCard: TextView? = null
+    private var objectiveTimer: CountDownTimer? = null
+    private var timerRemainingMs: Long = 0L
+    private var timerRunning = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -76,8 +80,24 @@ class FloatingMenuService : Service() {
             contentDescription = "Ghi nhớ vị trí đối thủ"
             setOnClickListener { showEnemyNoteDialog() }
         }
-        hud.addView(enemyNoteButton, FrameLayout.LayoutParams(dp(252), dp(58), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-            topMargin = dp(300)
+        hud.addView(enemyNoteButton, FrameLayout.LayoutParams(dp(252), dp(52), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = dp(296)
+        })
+
+        val objectiveTimerButton = TextView(this).apply {
+            text = "◷  ĐẾM THỜI GIAN MỤC TIÊU"
+            textSize = 10f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            background = actionBackground()
+            elevation = dp(5).toFloat()
+            contentDescription = "Mở bộ đếm thời gian mục tiêu"
+            setOnClickListener { showObjectiveTimerDialog() }
+        }
+        hud.addView(objectiveTimerButton, FrameLayout.LayoutParams(dp(252), dp(52), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = dp(352)
         })
 
         adviceCard = TextView(this).apply {
@@ -92,7 +112,7 @@ class FloatingMenuService : Service() {
             contentDescription = "Chi tiết hướng dẫn chiến thuật"
         }
         hud.addView(adviceCard, FrameLayout.LayoutParams(dp(252), dp(190), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-            topMargin = dp(370)
+            topMargin = dp(412)
         })
 
         val closeButton = TextView(this).apply {
@@ -157,10 +177,10 @@ class FloatingMenuService : Service() {
         if (expanded) return
         val view = root ?: return
         expanded = true
-        for (i in 0..10) view.getChildAt(i).visibility = View.VISIBLE
+        for (i in 0 until view.childCount - 1) view.getChildAt(i).visibility = View.VISIBLE
         adviceCard?.visibility = View.VISIBLE
         params.width = dp(280)
-        params.height = dp(580)
+        params.height = dp(620)
         wm.updateViewLayout(view, params)
     }
 
@@ -179,10 +199,85 @@ class FloatingMenuService : Service() {
     private fun closeMenu() {
         val view = root ?: return
         expanded = false
-        for (i in 0..10) view.getChildAt(i).visibility = View.GONE
+        for (i in 0 until view.childCount - 1) view.getChildAt(i).visibility = View.GONE
         params.width = dp(64)
         params.height = dp(64)
         wm.updateViewLayout(view, params)
+    }
+
+    private fun showObjectiveTimerDialog() {
+        val input = EditText(this).apply {
+            hint = "Nhập số giây (ví dụ 120)"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(if (timerRemainingMs > 0L) (timerRemainingMs / 1000L).toString() else "")
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("BỘ ĐẾM MỤC TIÊU")
+            .setMessage("Nhập thời gian còn lại theo giây dựa trên đồng hồ trong trận. Bộ đếm chỉ nhắc bạn, không tự đọc thời gian hồi sinh mục tiêu.")
+            .setView(input)
+            .setNegativeButton("ĐẶT LẠI", null)
+            .setNeutralButton(if (timerRunning) "TẠM DỪNG" else "ĐÓNG", null)
+            .setPositiveButton("BẮT ĐẦU", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val seconds = input.text.toString().toLongOrNull()
+                if (seconds == null || seconds !in 1..7200) {
+                    input.error = "Nhập từ 1 đến 7200 giây"
+                    return@setOnClickListener
+                }
+                startObjectiveTimer(seconds * 1000L)
+                dialog.dismiss()
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
+                objectiveTimer?.cancel()
+                objectiveTimer = null
+                timerRemainingMs = 0L
+                timerRunning = false
+                adviceCard?.text = "BỘ ĐẾM MỤC TIÊU\\n\\nĐã đặt lại. Nhập thời gian mới khi cần."
+                adviceCard?.visibility = View.VISIBLE
+                dialog.dismiss()
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                if (timerRunning) {
+                    objectiveTimer?.cancel()
+                    objectiveTimer = null
+                    timerRunning = false
+                    adviceCard?.text = "BỘ ĐẾM MỤC TIÊU\\n\\nĐã tạm dừng tại ${formatTime(timerRemainingMs)}."
+                    adviceCard?.visibility = View.VISIBLE
+                }
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+        dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+    }
+
+    private fun startObjectiveTimer(durationMs: Long) {
+        objectiveTimer?.cancel()
+        timerRemainingMs = durationMs
+        timerRunning = true
+        adviceCard?.visibility = View.VISIBLE
+        adviceCard?.text = "BỘ ĐẾM MỤC TIÊU\\n\\nCòn lại: ${formatTime(timerRemainingMs)}"
+        objectiveTimer = object : CountDownTimer(durationMs, 1000L) {
+            override fun onTick(millisUntilFinished: Long) {
+                timerRemainingMs = millisUntilFinished
+                adviceCard?.text = "BỘ ĐẾM MỤC TIÊU\\n\\nCòn lại: ${formatTime(timerRemainingMs)}\\n\\nChuẩn bị kiểm tra tầm nhìn và trạng thái đồng đội."
+            }
+            override fun onFinish() {
+                timerRemainingMs = 0L
+                timerRunning = false
+                objectiveTimer = null
+                adviceCard?.text = "⏰ ĐẾN MỐC BẠN ĐÃ ĐẶT\\n\\nKiểm tra mục tiêu trong game, trạng thái đồng đội và vị trí đối thủ trước khi quyết định."
+            }
+        }.start()
+    }
+
+    private fun formatTime(ms: Long): String {
+        val totalSeconds = (ms / 1000L).coerceAtLeast(0L)
+        return "%02d:%02d".format(totalSeconds / 60L, totalSeconds % 60L)
     }
 
     private fun showEnemyNoteDialog() {
@@ -283,6 +378,9 @@ class FloatingMenuService : Service() {
     }
     override fun onDestroy() {
         root?.let { try { wm.removeView(it) } catch (_: Exception) { } }
+        objectiveTimer?.cancel()
+        objectiveTimer = null
+        timerRunning = false
         root = null
         adviceCard = null
         super.onDestroy()
