@@ -195,7 +195,7 @@ class MainActivity : Activity() {
         addView(text(role, 9f, cyan, true).apply { setPadding(0, dp(4), 0, dp(6)) })
         addView(text("XEM HƯỚNG DẪN  ↗", 9f, cyan, true))
         setOnClickListener {
-            output.text = "▸  $name  /  $role\\n\\n$guide\\n\\nGợi ý luyện tập thủ công; không tự điều khiển nhân vật."
+            output.text = "▸  $name  /  $role\n\n$guide\n\nGợi ý luyện tập thủ công; không tự điều khiển nhân vật."
         }
     }
 
