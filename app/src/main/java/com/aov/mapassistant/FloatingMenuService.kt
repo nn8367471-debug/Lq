@@ -1,5 +1,6 @@
 package com.aov.mapassistant
 
+import android.app.AlertDialog
 import android.app.Service
 import android.content.Intent
 import android.graphics.Color
@@ -82,6 +83,23 @@ class FloatingMenuService : Service() {
             topMargin = dp(248)
         })
 
+        val closeButton = TextView(this).apply {
+            text = "×"
+            textSize = 26f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = actionBackground()
+            elevation = dp(8).toFloat()
+            contentDescription = "Đóng menu"
+            visibility = View.GONE
+            setOnClickListener { confirmCloseMenu() }
+        }
+        hud.addView(closeButton, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.TOP or Gravity.END).apply {
+            topMargin = dp(8)
+            rightMargin = dp(8)
+        })
+
         orb = TextView(this).apply {
             text = "AOV"
             textSize = 14f
@@ -90,7 +108,7 @@ class FloatingMenuService : Service() {
             setTextColor(Color.WHITE)
             background = orbBackground()
             elevation = dp(10).toFloat()
-            contentDescription = "Mở hoặc thu gọn HUD chiến thuật"
+            contentDescription = "Mở HUD chiến thuật"
             setOnTouchListener(dragListener())
         }
         hud.addView(orb, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
@@ -129,13 +147,36 @@ class FloatingMenuService : Service() {
     }
 
     private fun toggle() {
+        if (expanded) return
         val view = root ?: return
-        expanded = !expanded
-        for (i in 0..6) view.getChildAt(i).visibility = if (expanded) View.VISIBLE else View.GONE
+        expanded = true
+        for (i in 0..7) view.getChildAt(i).visibility = View.VISIBLE
         adviceCard?.visibility = View.GONE
-        orb?.text = "AOV"
-        params.width = dp(if (expanded) 250 else 64)
-        params.height = dp(if (expanded) 380 else 64)
+        params.width = dp(250)
+        params.height = dp(380)
+        wm.updateViewLayout(view, params)
+    }
+
+    private fun confirmCloseMenu() {
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Đóng menu?")
+            .setMessage("Bạn có chắc muốn tắt menu chiến thuật nổi không?")
+            .setNegativeButton("HỦY", null)
+            .setPositiveButton("XÁC NHẬN") { _, _ -> closeMenu() }
+            .create()
+        dialog.setOnShowListener {
+            dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+        }
+        dialog.show()
+        dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+    }
+
+    private fun closeMenu() {
+        val view = root ?: return
+        expanded = false
+        for (i in 0..7) view.getChildAt(i).visibility = View.GONE
+        params.width = dp(64)
+        params.height = dp(64)
         wm.updateViewLayout(view, params)
     }
 
