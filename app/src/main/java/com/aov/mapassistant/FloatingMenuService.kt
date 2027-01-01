@@ -14,7 +14,6 @@ import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
-import android.widget.Toast
 import kotlin.math.abs
 
 class FloatingMenuService : Service() {
@@ -23,6 +22,7 @@ class FloatingMenuService : Service() {
     private lateinit var params: WindowManager.LayoutParams
     private var expanded = false
     private var touchSlop = 8
+    private var adviceCard: TextView? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -46,16 +46,31 @@ class FloatingMenuService : Service() {
             background = panelBackground()
             visibility = View.GONE
         }
-        hud.addView(panel, FrameLayout.LayoutParams(dp(224), dp(218), Gravity.TOP or Gravity.START))
+        hud.addView(panel, FrameLayout.LayoutParams(dp(224), dp(340), Gravity.TOP or Gravity.START))
 
-        addOrbitalAction(hud, "⌖", "ĐƯỜNG", "Ưu tiên đường có tầm nhìn. Khi mất dấu đối thủ, đừng đi sâu một mình.",
+        addOrbitalAction(hud, "⌖", "ĐƯỜNG", "ĐI ĐƯỜNG: Ưu tiên bụi cỏ có tầm nhìn và đi cùng đồng đội khi qua sông. Mất dấu nhiều địch thì lùi, đừng kiểm tra bụi một mình.",
             Gravity.TOP or Gravity.START, dp(5), dp(5))
-        addOrbitalAction(hud, "◈", "MỤC TIÊU", "Trước mục tiêu lớn: kiểm tra người còn sống, vị trí đồng đội và tầm nhìn.",
+        addOrbitalAction(hud, "◈", "MỤC TIÊU", "MỤC TIÊU: Đẩy lính trước rồi mới di chuyển. Chỉ bắt đầu khi có người trong khu vực và đội bạn đủ sức tranh chấp. Nếu thua người, đổi sang đẩy đường hoặc lấy tài nguyên khác.",
             Gravity.TOP or Gravity.END, dp(5), dp(5))
-        addOrbitalAction(hud, "⚔", "GIAO TRANH", "Chờ đồng đội gần đó, để ý khống chế và luôn có đường rút.",
+        addOrbitalAction(hud, "⚔", "GIAO TRANH", "GIAO TRANH: Đừng mở combat khi chủ lực ở xa. Chờ đối thủ dùng khống chế quan trọng, chọn lối vào và giữ sẵn đường rút. Sau khi thắng, lấy mục tiêu thay vì đuổi quá sâu.",
             Gravity.TOP or Gravity.START, dp(5), dp(91))
-        addOrbitalAction(hud, "♜", "TƯỚNG", "Xem ghi chú combo, vai trò và cách khắc chế của tướng đang dùng.",
+        addOrbitalAction(hud, "♜", "TƯỚNG", "GHI CHÚ TƯỚNG: Tập trung một combo mở giao tranh, một cách rút lui và một kèo khắc chế. Chọn tướng trong ứng dụng chính để bổ sung hướng dẫn riêng.",
             Gravity.TOP or Gravity.END, dp(5), dp(91))
+
+        adviceCard = TextView(this).apply {
+            text = "BẢNG CHIẾN THUẬT\nChọn một mục phía trên để xem gợi ý nhanh."
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = adviceBackground()
+            visibility = View.GONE
+            contentDescription = "Thẻ gợi ý chiến thuật"
+        }
+        hud.addView(adviceCard, FrameLayout.LayoutParams(dp(204), dp(78), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = dp(183)
+        })
 
         val orb = TextView(this).apply {
             text = "AOV"
@@ -89,7 +104,11 @@ class FloatingMenuService : Service() {
             elevation = dp(5).toFloat()
             contentDescription = label
             setOnClickListener {
-                Toast.makeText(this@FloatingMenuService, message, Toast.LENGTH_LONG).show()
+                adviceCard?.text = "$label\n$message"
+                adviceCard?.visibility = View.VISIBLE
+                params.height = dp(340)
+                params.width = dp(224)
+                root?.let { wm.updateViewLayout(it, params) }
             }
         }
         val lp = FrameLayout.LayoutParams(dp(82), dp(82), gravity).apply {
@@ -102,12 +121,12 @@ class FloatingMenuService : Service() {
     private fun toggle() {
         val view = root ?: return
         expanded = !expanded
-        val panel = view.getChildAt(0)
         for (i in 1..4) view.getChildAt(i).visibility = if (expanded) View.VISIBLE else View.GONE
-        panel.visibility = if (expanded) View.VISIBLE else View.GONE
-        (view.getChildAt(5) as? TextView)?.text = if (expanded) "×" else "AOV"
+        adviceCard?.visibility = View.GONE
+        view.getChildAt(0).visibility = if (expanded) View.VISIBLE else View.GONE
+        (view.getChildAt(6) as? TextView)?.text = if (expanded) "×" else "AOV"
         params.width = dp(if (expanded) 224 else 64)
-        params.height = dp(if (expanded) 218 else 64)
+        params.height = dp(if (expanded) 340 else 64)
         wm.updateViewLayout(view, params)
     }
 
@@ -174,9 +193,16 @@ class FloatingMenuService : Service() {
         setStroke(dp(1), Color.argb(190, 45, 173, 245))
     }
 
+    private fun adviceBackground() = GradientDrawable().apply {
+        setColor(Color.argb(245, 12, 29, 53))
+        cornerRadius = dp(14).toFloat()
+        setStroke(dp(1), Color.rgb(64, 183, 245))
+    }
+
     override fun onDestroy() {
         root?.let { try { wm.removeView(it) } catch (_: Exception) { } }
         root = null
+        adviceCard = null
         super.onDestroy()
     }
 }
