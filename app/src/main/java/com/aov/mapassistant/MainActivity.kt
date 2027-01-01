@@ -133,7 +133,8 @@ class MainActivity : Activity() {
             setPadding(dp(12), dp(15), dp(12), dp(15))
             setOnClickListener {
                 if (android.provider.Settings.canDrawOverlays(this@MainActivity)) {
-                    startService(Intent(this@MainActivity, FloatingMenuService::class.java))
+                    val hudIntent = Intent(this@MainActivity, FloatingMenuService::class.java)
+                    if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(hudIntent) else startService(hudIntent)
                     output.text = "▸ Menu nổi đã được bật. Chạm nút AOV nổi để mở/thu gọn, giữ và kéo để di chuyển."
                 } else {
                     startActivity(Intent(
