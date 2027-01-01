@@ -133,7 +133,7 @@ class FloatingMenuService : Service() {
         expanded = !expanded
         for (i in 0..6) view.getChildAt(i).visibility = if (expanded) View.VISIBLE else View.GONE
         adviceCard?.visibility = View.GONE
-        orb?.text = if (expanded) "×" else "AOV"
+        orb?.text = "AOV"
         params.width = dp(if (expanded) 250 else 64)
         params.height = dp(if (expanded) 380 else 64)
         wm.updateViewLayout(view, params)
