@@ -9,6 +9,8 @@ import android.content.Intent
 import android.net.Uri
 import android.content.ClipData
 import android.provider.Settings
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Color
@@ -21,6 +23,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.EditText
 import android.widget.Switch
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
 
 class MainActivity : Activity() {
     private val pickImageRequest = 701
@@ -508,16 +513,54 @@ class MainActivity : Activity() {
         }
         if (requestCode == pickImageRequest && resultCode == RESULT_OK) {
             val uri = data?.data ?: return
+            val choices = arrayOf("CẮT MINIMAP • GÓC TRÊN TRÁI", "CẮT MINIMAP • GÓC TRÊN PHẢI",
+                "CẮT MINIMAP • GÓC DƯỚI TRÁI", "CẮT MINIMAP • GÓC DƯỚI PHẢI", "GỬI TOÀN BỘ ẢNH")
+            AlertDialog.Builder(this)
+                .setTitle("CHỌN VÙNG MINIMAP")
+                .setItems(choices) { _, index ->
+                    if (index == 4) shareImageForVision(uri, false, 0)
+                    else shareImageForVision(uri, true, index)
+                }
+                .setNegativeButton("HỦY", null)
+                .show()
+        }
+    }
+
+    private fun shareImageForVision(source: Uri, crop: Boolean, corner: Int) {
+        try {
+            val original = contentResolver.openInputStream(source)?.use { BitmapFactory.decodeStream(it) }
+                ?: throw IllegalStateException("Không đọc được ảnh")
+            val bitmap = if (crop) {
+                val cropW = (original.width * 0.38f).toInt().coerceAtLeast(1).coerceAtMost(original.width)
+                val cropH = (original.height * 0.48f).toInt().coerceAtLeast(1).coerceAtMost(original.height)
+                val left = if (corner == 1 || corner == 3) original.width - cropW else 0
+                val top = if (corner == 2 || corner == 3) original.height - cropH else 0
+                Bitmap.createBitmap(original, left, top, cropW, cropH)
+            } else original
+            val folder = File(cacheDir, "captures").apply { mkdirs() }
+            val file = File(folder, "minimap-analysis-${System.currentTimeMillis()}.jpg")
+            FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 94, it) }
+            if (bitmap !== original) bitmap.recycle()
+            original.recycle()
+            val outputUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val prompt = if (crop) {
+                "Đây là vùng được cắt từ một góc ảnh trận Liên Quân, chưa chắc đã đúng toàn bộ minimap. Hãy xác định xem có minimap không. " +
+                "Nếu có, mô tả các biểu tượng nhìn thấy và phân biệt đồng minh/đối thủ chỉ khi màu hoặc ký hiệu đủ rõ. " +
+                "Không suy đoán vị trí tướng bị khuất; ghi rõ mức chắc chắn và yêu cầu ảnh toàn màn hình nếu vùng cắt không đủ."
+            } else {
+                "Phân tích ảnh toàn màn hình trận Liên Quân. Tìm minimap ở góc phù hợp, mô tả các biểu tượng nhìn thấy, phân biệt dữ liệu chắc chắn và phỏng đoán. " +
+                "Không tự suy ra vị trí địch đã khuất. Đề xuất một hành động an toàn dựa trên thông tin thực sự đọc được."
+            }
             val send = Intent(Intent.ACTION_SEND).apply {
-                type = "image/*"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT,
-                    "Hãy phân tích ảnh trận Liên Quân này: đọc minimap nếu nhìn rõ, đánh giá nguy cơ, rồi đề xuất hành động tiếp theo. " +
-                    "Nêu rõ phần nào chắc chắn và phần nào chỉ là phỏng đoán.")
-                clipData = ClipData.newUri(contentResolver, "Ảnh trận đấu", uri)
+                type = "image/jpeg"
+                putExtra(Intent.EXTRA_STREAM, outputUri)
+                putExtra(Intent.EXTRA_TEXT, prompt)
+                clipData = ClipData.newUri(contentResolver, "Vùng minimap", outputUri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            startActivity(Intent.createChooser(send, "Gửi ảnh cho ChatGPT"))
+            startActivity(Intent.createChooser(send, "Gửi ảnh để phân tích minimap"))
+        } catch (_: Exception) {
+            Toast.makeText(this, "Không thể xử lý ảnh này. Hãy thử chọn ảnh khác.", Toast.LENGTH_LONG).show()
         }
     }
 
