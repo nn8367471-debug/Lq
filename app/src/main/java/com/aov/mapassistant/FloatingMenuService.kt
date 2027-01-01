@@ -397,8 +397,24 @@ class FloatingMenuService : Service() {
             .setPositiveButton("LƯU") { _, _ ->
                 val note = input.text.toString().trim()
                 if (note.isNotEmpty()) {
-                    saved.edit().putString("last_note", note).putLong("saved_at", System.currentTimeMillis()).apply()
-                    adviceCard?.text = "SỔ ĐỐI THỦ\n\nLần cuối nhìn thấy:\n$note\n\nLưu ý: vị trí có thể đã thay đổi. Hãy kiểm tra minimap trước khi quyết định."
+                    val now = System.currentTimeMillis()
+                    val count = saved.getInt("history_count", 0).coerceIn(0, 10)
+                    val editor = saved.edit()
+                    for (index in minOf(count, 9) downTo 1) {
+                        val previous = saved.getString("history_${index - 1}", null)
+                        val previousTime = saved.getLong("history_time_${index - 1}", 0L)
+                        if (previous != null) {
+                            editor.putString("history_$index", previous)
+                            editor.putLong("history_time_$index", previousTime)
+                        }
+                    }
+                    editor.putString("last_note", note)
+                        .putLong("saved_at", now)
+                        .putString("history_0", note)
+                        .putLong("history_time_0", now)
+                        .putInt("history_count", minOf(count + 1, 10))
+                        .apply()
+                    showEnemyHistory(saved)
                 } else {
                     adviceCard?.text = "SỔ ĐỐI THỦ\n\nChưa có ghi chú. Nhấn GHI NHỚ ĐỊCH để nhập thông tin."
                 }
@@ -408,6 +424,30 @@ class FloatingMenuService : Service() {
         dialog.setOnShowListener { dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
         dialog.show()
         dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+    }
+
+    private fun showEnemyHistory(saved: android.content.SharedPreferences) {
+        val count = saved.getInt("history_count", 0).coerceIn(0, 10)
+        val now = System.currentTimeMillis()
+        val entries = (0 until count).mapNotNull { index ->
+            val note = saved.getString("history_$index", null) ?: return@mapNotNull null
+            val time = saved.getLong("history_time_$index", 0L)
+            val ageMinutes = ((now - time).coerceAtLeast(0L) / 60000L)
+            val age = when {
+                ageMinutes < 1L -> "vừa cập nhật"
+                ageMinutes < 60L -> "$ageMinutes phút trước"
+                ageMinutes < 1440L -> "${ageMinutes / 60L} giờ trước"
+                else -> "${ageMinutes / 1440L} ngày trước"
+            }
+            "${index + 1}. [$age] $note"
+        }
+        adviceCard?.text = if (entries.isEmpty()) {
+            "SỔ ĐỐI THỦ\n\nChưa có ghi chú."
+        } else {
+            "SỔ ĐỐI THỦ • 10 LẦN GẦN NHẤT\n\n" + entries.joinToString("\n\n") +
+                "\n\nVị trí chỉ là lần cuối bạn tự ghi nhận, không phải vị trí hiện tại."
+        }
+        adviceCard?.visibility = View.VISIBLE
     }
 
     private fun dragListener() = object : View.OnTouchListener {
