@@ -1,6 +1,7 @@
 package com.aov.mapassistant
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
@@ -16,6 +17,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.EditText
 import android.widget.Switch
 
 class MainActivity : Activity() {
@@ -280,6 +282,57 @@ class MainActivity : Activity() {
         }
         page.addView(fightStatus, margin(top = 6))
         refreshFightStatus()
+
+        page.addView(text("NHẬT KÝ TRẬN ĐẤU", 11f, cyan, true).apply {
+            setPadding(dp(2), dp(20), 0, dp(8))
+        })
+        page.addView(text("Ghi lại kết quả và điều cần cải thiện sau mỗi trận.", 10f, muted).apply {
+            setPadding(dp(2), 0, 0, dp(8))
+        })
+        val journalPrefs = getSharedPreferences("aov_match_journal", MODE_PRIVATE)
+        val journalOutput = text(
+            journalPrefs.getString("entries", "Chưa có trận nào được ghi lại.") ?: "Chưa có trận nào được ghi lại.",
+            10f, Color.WHITE
+        ).apply {
+            background = gradient(Color.rgb(18, 31, 54), Color.rgb(12, 21, 39), 12)
+            setPadding(dp(12), dp(11), dp(12), dp(11))
+        }
+        fun refreshJournal() {
+            journalOutput.text = journalPrefs.getString("entries", "Chưa có trận nào được ghi lại.")
+                ?: "Chưa có trận nào được ghi lại."
+        }
+        val journalButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf("THẮNG", "THUA", "HÒA").forEach { result ->
+            journalButtons.addView(routeButton(result) {
+                val noteInput = EditText(this).apply {
+                    hint = "Ghi chú: quyết định tốt/chưa tốt, mục tiêu bỏ lỡ, điều cần luyện..."
+                    textSize = 12f
+                    setTextColor(Color.WHITE)
+                    setHintTextColor(muted)
+                    minLines = 3
+                    gravity = Gravity.TOP
+                    setPadding(dp(10), dp(8), dp(10), dp(8))
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("GHI NHẬT KÝ: $result")
+                    .setView(noteInput)
+                    .setNegativeButton("HỦY", null)
+                    .setPositiveButton("LƯU") { _, _ ->
+                        val stamp = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+                        val note = noteInput.text.toString().trim().ifBlank { "Chưa thêm ghi chú." }
+                        val old = journalPrefs.getString("entries", "") ?: ""
+                        val entry = "[$stamp] $result\\n$note"
+                        val updated = (listOf(entry) + old.split("\\n\\n").filter { it.isNotBlank() })
+                            .take(10).joinToString("\\n\\n")
+                        journalPrefs.edit().putString("entries", updated).apply()
+                        refreshJournal()
+                        output.text = "Đã lưu nhật ký trận $result."
+                    }
+                    .show()
+            }, weight())
+        }
+        page.addView(journalButtons)
+        page.addView(journalOutput, margin(top = 8))
 
         page.addView(text("HERO SELECTOR", 11f, muted, true).apply {
             setPadding(dp(2), dp(18), 0, dp(8))
