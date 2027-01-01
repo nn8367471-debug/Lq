@@ -155,7 +155,14 @@ class MainActivity : Activity() {
         mapTitle.addView(text("MINI MAP / DEMO", 9f, cyan, true))
         page.addView(mapTitle)
 
-        page.addView(MiniMapView(this), LinearLayout.LayoutParams(-1, dp(220)))
+        val interactiveMap = MiniMapView(this) { count ->
+            output.text = "BẢN ĐỒ GHI CHÚ\\n\\nĐã đặt $count điểm đánh dấu nguy hiểm. Đây là điểm bạn tự đánh dấu, không phải vị trí địch được nhận diện tự động."
+        }
+        page.addView(interactiveMap, LinearLayout.LayoutParams(-1, dp(220)))
+        page.addView(text("CHẠM BẢN ĐỒ: ĐÁNH DẤU NGUY HIỂM  •  NHẤN GIỮ: XÓA TẤT CẢ ĐIỂM", 9f, cyan, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(7), 0, dp(2))
+        })
 
         page.addView(text("TACTICAL MODULES", 11f, muted, true).apply { setPadding(dp(2), dp(16), 0, dp(9)) })
         val r1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -340,7 +347,12 @@ class MainActivity : Activity() {
         setOnClickListener { output.text = "▸  $title\n\n$message" }
     }
 
-    private class MiniMapView(context: android.content.Context) : View(context) {
+    private class MiniMapView(
+        context: android.content.Context,
+        private val onMarkersChanged: (Int) -> Unit
+    ) : View(context) {
+        private val markers = mutableListOf<Pair<Float, Float>>()
+        private var downAt = 0L
         private val paint = Paint(3)
         private val roads = Paint(3).apply {
             color = Color.rgb(100, 133, 170)
@@ -369,6 +381,18 @@ class MainActivity : Activity() {
             dot(canvas, w * .88f, h * .12f, Color.rgb(255, 76, 97))
             dot(canvas, w * .88f, h * .88f, Color.rgb(255, 76, 97))
             dot(canvas, w * .50f, h * .50f, Color.rgb(255, 205, 74))
+            markers.forEach { point ->
+                val x = point.first * w
+                val y = point.second * h
+                paint.color = Color.argb(90, 255, 55, 75)
+                canvas.drawCircle(x, y, 18f, paint)
+                paint.color = Color.rgb(255, 65, 85)
+                canvas.drawCircle(x, y, 8f, paint)
+                paint.color = Color.WHITE
+                paint.textSize = 10f
+                paint.textAlign = Paint.Align.CENTER
+                canvas.drawText("!", x, y - 13f, paint)
+            }
             paint.color = Color.WHITE
             paint.textSize = 12f
             paint.textAlign = Paint.Align.LEFT
@@ -376,6 +400,37 @@ class MainActivity : Activity() {
             paint.textAlign = Paint.Align.RIGHT
             canvas.drawText("RED BASE", w - 16f, 22f, paint)
         }
+        override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
+            when (event.action) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    downAt = System.currentTimeMillis()
+                    return true
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    val held = System.currentTimeMillis() - downAt
+                    if (held >= 600L) {
+                        markers.clear()
+                    } else {
+                        val nx = (event.x / width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                        val ny = (event.y / height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                        if (markers.size >= 12) markers.removeAt(0)
+                        markers.add(nx to ny)
+                    }
+                    invalidate()
+                    onMarkersChanged(markers.size)
+                    performClick()
+                    return true
+                }
+                android.view.MotionEvent.ACTION_CANCEL -> return true
+            }
+            return true
+        }
+
+        override fun performClick(): Boolean {
+            super.performClick()
+            return true
+        }
+
         private fun dot(canvas: Canvas, x: Float, y: Float, color: Int) {
             paint.color = color
             canvas.drawCircle(x, y, 8f, paint)
