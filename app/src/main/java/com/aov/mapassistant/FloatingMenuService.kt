@@ -71,8 +71,7 @@ class FloatingMenuService : Service() {
         root = shell
         wm.addView(shell, params)
 
-        // Store the menu as the second child so the round button can toggle it.
-        handle.setOnClickListener { toggle() }
+        // Store the menu as the second child; taps are handled by the drag listener.
         return START_NOT_STICKY
     }
 
