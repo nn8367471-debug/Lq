@@ -16,6 +16,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.EditText
 import android.widget.TextView
 import kotlin.math.abs
@@ -60,17 +61,34 @@ class FloatingMenuService : Service() {
             visibility = View.GONE
         }, FrameLayout.LayoutParams(expandedMenuWidth, dp(650), Gravity.TOP or Gravity.START))
 
-        val header = TextView(this).apply {
-            text = "AOV MAP ASSISTANT"
-            textSize = 13f
-            typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
-            gravity = Gravity.CENTER
-            letterSpacing = 0.08f
-            setTextColor(Color.rgb(210, 244, 255))
+        val avatar = ImageView(this).apply {
+            setImageResource(R.drawable.aov_menu_avatar)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(25, 12, 55))
+                setStroke(dp(2), Color.rgb(190, 90, 255))
+            }
+            clipToOutline = true
+            elevation = dp(7).toFloat()
+            contentDescription = "Avatar AOV Map Assistant"
             visibility = View.GONE
         }
-        hud.addView(header, FrameLayout.LayoutParams(dp(238), dp(38), Gravity.TOP or Gravity.START).apply {
-            leftMargin = dp(8); topMargin = dp(8)
+        hud.addView(avatar, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.START).apply {
+            leftMargin = dp(10); topMargin = dp(5)
+        })
+
+        val header = TextView(this).apply {
+            text = "AOV MAP ASSISTANT"
+            textSize = 12f
+            typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            letterSpacing = 0.07f
+            setTextColor(Color.rgb(232, 213, 255))
+            visibility = View.GONE
+        }
+        hud.addView(header, FrameLayout.LayoutParams(dp(220), dp(38), Gravity.TOP or Gravity.START).apply {
+            leftMargin = dp(62); topMargin = dp(8)
         })
 
         addAction(hud, "⌖", "BẢN ĐỒ", "BẢN ĐỒ & HƯỚNG DI CHUYỂN\nGANK TRÊN: bãi rừng gần đường trên → kiểm tra bụi sông → tiếp cận cùng đồng đội.\nGANK GIỮA: bãi rừng gần nhất → mép sông → kiểm tra bụi → phối hợp hai phía.\nGANK DƯỚI: bãi rừng gần đường dưới → kiểm tra bụi sông → vòng theo phía đồng đội.\nĐÁNH MỤC TIÊU: đẩy lính → tập hợp → kiểm tra lối vào → chiếm vị trí an toàn.\nRÚT LUI: đi về phía đồng đội/trụ gần nhất, tránh bụi chưa kiểm tra.\nĐây là lộ trình gợi ý; hãy đối chiếu minimap thực tế.", Gravity.TOP or Gravity.START, 12, 58)
