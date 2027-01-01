@@ -57,11 +57,12 @@ class FloatingMenuService : Service() {
         }, FrameLayout.LayoutParams(dp(280), dp(620), Gravity.TOP or Gravity.START))
 
         val header = TextView(this).apply {
-            text = "AOV  /  TRỢ LÝ CHIẾN THUẬT"
-            textSize = 12f
-            typeface = Typeface.DEFAULT_BOLD
+            text = "AOV  •  TACTICAL HUD"
+            textSize = 13f
+            typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(190, 235, 255))
+            letterSpacing = 0.08f
+            setTextColor(Color.rgb(210, 244, 255))
             visibility = View.GONE
         }
         hud.addView(header, FrameLayout.LayoutParams(dp(238), dp(38), Gravity.TOP or Gravity.START).apply {
@@ -77,11 +78,12 @@ class FloatingMenuService : Service() {
 
         val enemyNoteButton = TextView(this).apply {
             text = "◎  GHI NHỚ ĐỊCH"
-            textSize = 10f
-            typeface = Typeface.DEFAULT_BOLD
+            textSize = 10.5f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setPadding(dp(5), dp(5), dp(5), dp(5))
+            letterSpacing = 0.035f
+            setTextColor(Color.rgb(230, 247, 255))
+            setPadding(dp(8), dp(7), dp(8), dp(7))
             background = actionBackground()
             elevation = dp(5).toFloat()
             contentDescription = "Ghi nhớ vị trí đối thủ"
@@ -145,9 +147,9 @@ class FloatingMenuService : Service() {
         })
 
         val orb = TextView(this).apply {
-            text = "AOV"
-            textSize = 14f
-            typeface = Typeface.DEFAULT_BOLD
+            text = "AOV\nAI"
+            textSize = 12f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             background = orbBackground()
@@ -514,28 +516,28 @@ class FloatingMenuService : Service() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun orbBackground() = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
-        colors = intArrayOf(Color.rgb(0, 211, 255), Color.rgb(18, 75, 205), Color.rgb(8, 18, 54))
+        colors = intArrayOf(Color.rgb(40, 225, 255), Color.rgb(20, 112, 225), Color.rgb(5, 20, 58))
         gradientType = GradientDrawable.RADIAL_GRADIENT
         gradientRadius = dp(78).toFloat()
-        setStroke(dp(2), Color.rgb(135, 239, 255))
+        setStroke(dp(2), Color.rgb(180, 246, 255))
     }
     private fun actionBackground() = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
-        cornerRadius = dp(16).toFloat()
-        colors = intArrayOf(Color.rgb(34, 83, 137), Color.rgb(9, 23, 49))
+        cornerRadius = dp(19).toFloat()
+        colors = intArrayOf(Color.rgb(24, 58, 91), Color.rgb(8, 20, 39))
         gradientType = GradientDrawable.LINEAR_GRADIENT
         orientation = GradientDrawable.Orientation.TL_BR
-        setStroke(dp(1), Color.rgb(65, 190, 255))
+        setStroke(dp(1), Color.argb(210, 77, 202, 255))
     }
     private fun panelBackground() = GradientDrawable().apply {
-        setColor(Color.argb(245, 4, 12, 29))
-        cornerRadius = dp(28).toFloat()
-        setStroke(dp(1), Color.argb(220, 55, 190, 255))
+        setColor(Color.argb(250, 5, 13, 29))
+        cornerRadius = dp(30).toFloat()
+        setStroke(dp(1), Color.argb(230, 74, 205, 255))
     }
     private fun adviceBackground() = GradientDrawable().apply {
-        setColor(Color.argb(250, 12, 29, 53))
-        cornerRadius = dp(18).toFloat()
-        setStroke(dp(1), Color.rgb(64, 183, 245))
+        setColor(Color.argb(252, 10, 25, 46))
+        cornerRadius = dp(20).toFloat()
+        setStroke(dp(1), Color.argb(210, 76, 180, 235))
     }
     override fun onDestroy() {
         root?.let { try { wm.removeView(it) } catch (_: Exception) { } }
