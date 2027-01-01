@@ -1,6 +1,8 @@
 package com.aov.mapassistant
 
 import android.app.Activity
+import android.media.projection.MediaProjectionManager
+import android.widget.Toast
 import android.app.AlertDialog
 import android.os.Bundle
 import android.content.Intent
@@ -22,6 +24,7 @@ import android.widget.Switch
 
 class MainActivity : Activity() {
     private val pickImageRequest = 701
+    private val screenCaptureRequest = 702
     private val bg = Color.rgb(5, 10, 24)
     private val panel = Color.rgb(15, 25, 47)
     private val panel2 = Color.rgb(22, 36, 64)
@@ -96,6 +99,20 @@ class MainActivity : Activity() {
         aiRow.addView(askAi, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(7) })
         aiRow.addView(analyzeImage, LinearLayout.LayoutParams(0, -2, 1f))
         aiCard.addView(aiRow)
+        val captureButton = TextView(this).apply {
+            text = "▣  CHỤP MÀN HÌNH TRẬN ĐẤU"
+            textSize = 11f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = gradient(Color.rgb(18, 117, 126), Color.rgb(10, 66, 84), 12)
+            setPadding(dp(10), dp(13), dp(10), dp(13))
+            setOnClickListener {
+                val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                startActivityForResult(manager.createScreenCaptureIntent(), screenCaptureRequest)
+            }
+        }
+        aiCard.addView(captureButton, margin(top = 8))
         aiCard.addView(text("Mở ChatGPT để trò chuyện; câu trả lời hiện trong ChatGPT, chưa nằm trực tiếp trong app.", 9f, muted).apply {
             setPadding(0, dp(9), 0, 0)
         })
@@ -446,6 +463,21 @@ class MainActivity : Activity() {
         setContentView(scroll)
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        intent?.getStringExtra("capture_uri")?.let { raw ->
+            val uri = Uri.parse(raw)
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_TEXT, "Phân tích ảnh minimap Liên Quân này. Chỉ nêu vị trí/biểu tượng nhìn rõ; đánh dấu phần không chắc chắn và không suy đoán vị trí địch đã khuất.")
+                clipData = ClipData.newUri(contentResolver, "Ảnh minimap", uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(send, "Chia sẻ ảnh trận đấu để phân tích"))
+        }
+    }
+
     private fun sharePromptToChatGPT() {
         val prompt = "Bạn là trợ lý chiến thuật Liên Quân trong lúc tôi chơi trận. Trả lời tiếng Việt, ngắn gọn, ưu tiên mệnh lệnh dễ làm theo. " +
             "Khi tôi mô tả tình huống, hãy đánh giá vị trí và số người nhìn thấy, máu/kỹ năng nếu được cung cấp, thế lính, mục tiêu lớn và đường rút. " +
@@ -461,6 +493,14 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Android, retained for compatibility with the current project")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == screenCaptureRequest && resultCode == RESULT_OK && data != null) {
+            val capture = Intent(this, ScreenCaptureService::class.java).apply {
+                putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode)
+                putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(capture) else startService(capture)
+            Toast.makeText(this, "Đã cấp quyền. Chuyển nhanh sang trận đấu; app sẽ chụp một khung hình sau vài giây.", Toast.LENGTH_LONG).show()
+        }
         if (requestCode == pickImageRequest && resultCode == RESULT_OK) {
             val uri = data?.data ?: return
             val send = Intent(Intent.ACTION_SEND).apply {
