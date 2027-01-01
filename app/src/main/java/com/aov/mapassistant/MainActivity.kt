@@ -477,14 +477,22 @@ class MainActivity : Activity() {
     private fun handleCaptureIntent(intent: Intent?) {
         intent?.getStringExtra("capture_uri")?.let { raw ->
             val uri = Uri.parse(raw)
-            val send = Intent(Intent.ACTION_SEND).apply {
-                type = "image/png"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, "Phân tích ảnh minimap Liên Quân này. Chỉ nêu vị trí/biểu tượng nhìn rõ; đánh dấu phần không chắc chắn và không suy đoán vị trí địch đã khuất.")
-                clipData = ClipData.newUri(contentResolver, "Ảnh minimap", uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            startActivity(Intent.createChooser(send, "Chia sẻ ảnh trận đấu để phân tích"))
+            val choices = arrayOf(
+                "CẮT MINIMAP • GÓC TRÊN TRÁI",
+                "CẮT MINIMAP • GÓC TRÊN PHẢI",
+                "CẮT MINIMAP • GÓC DƯỚI TRÁI",
+                "CẮT MINIMAP • GÓC DƯỚI PHẢI",
+                "GỬI TOÀN BỘ ẢNH"
+            )
+            AlertDialog.Builder(this)
+                .setTitle("CHỌN VÙNG MINIMAP")
+                .setMessage("Chọn góc chứa minimap trên ảnh vừa chụp. Nếu không chắc, gửi toàn bộ ảnh.")
+                .setItems(choices) { _, index ->
+                    if (index == 4) shareImageForVision(uri, false, 0)
+                    else shareImageForVision(uri, true, index)
+                }
+                .setNegativeButton("HỦY", null)
+                .show()
         }
     }
 
