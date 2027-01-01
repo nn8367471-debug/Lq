@@ -638,14 +638,20 @@ class MainActivity : Activity() {
     }
 
     private fun heroToggle(name: String) = Switch(this).apply {
-        text = name
+        val key = "hero_assist_" + name.lowercase().replace(" ", "_")
         textSize = 11f
         setTextColor(Color.WHITE)
-        val key = "hero_assist_" + name.lowercase().replace(" ", "_")
         isChecked = getSharedPreferences("aov_settings", MODE_PRIVATE).getBoolean(key, true)
+        fun showState(enabled: Boolean) {
+            text = "$name  •  " + if (enabled) "● ON / ĐANG BẬT" else "○ OFF / ĐANG TẮT"
+            setTextColor(if (enabled) Color.rgb(105, 235, 190) else Color.rgb(175, 185, 205))
+            alpha = if (enabled) 1f else 0.82f
+        }
+        showState(isChecked)
         setOnCheckedChangeListener { _, enabled ->
             getSharedPreferences("aov_settings", MODE_PRIVATE).edit().putBoolean(key, enabled).apply()
-            output.text = "Trợ lý $name đã " + if (enabled) "được bật." else "đã tắt."
+            showState(enabled)
+            output.text = "Trợ lý $name: " + if (enabled) "ĐANG BẬT — hướng dẫn tướng được mở." else "ĐANG TẮT — hướng dẫn tướng bị vô hiệu hóa."
         }
     }
 
