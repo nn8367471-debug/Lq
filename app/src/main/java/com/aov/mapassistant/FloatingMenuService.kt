@@ -179,19 +179,67 @@ class FloatingMenuService : Service() {
 
     private fun showHeroAssistDialog() {
         val heroes = arrayOf("Florentino", "Zuka", "Veres", "Butterfly", "Aoi")
-        val guides = arrayOf(
-            "FLORENTINO • ĐƯỜNG TRÊN\\n\\nTRƯỚC KHI ĐẤU: nhìn hướng rừng địch và giữ lính ở vị trí an toàn.\\nTRAO ĐỔI: chỉ lao vào khi thấy đường nhặt hoa; ưu tiên giữ nhịp và chọn hướng lướt không bị chặn.\\nCHIÊU CUỐI: chọn góc có khoảng trống để nhặt hoa, đừng dùng khi đồng đội chưa thể theo.\\nRÚT LUI: xác định sẵn bụi/trụ gần nhất; nếu hụt nhịp hoặc mất máu nhiều thì dừng truy đuổi.",
-            "ZUKA • ĐƯỜNG TRÊN\\n\\nTRƯỚC KHI ĐẤU: kiểm tra bản đồ nhỏ và vị trí rừng địch.\\nTRAO ĐỔI: dùng chuỗi kỹ năng ngắn để cấu rỉa rồi lùi về vùng an toàn; đừng đứng đánh kéo dài nếu đối thủ có hồi phục.\\nĐẢO ĐƯỜNG: đẩy lính trước, chọn góc tiếp cận có đồng đội hỗ trợ.\\nCẢNH BÁO: không đuổi mục tiêu vào bụi tối hoặc qua sông khi chưa thấy người đi rừng.",
-            "VERES • ĐƯỜNG TRÊN\\n\\nGIỮ KHOẢNG CÁCH: đứng ở tầm có thể đánh thường nhưng vẫn né được kỹ năng khống chế.\\nNỘI TẠI: quan sát vòng nội tại và chọn thời điểm áp sát; không cố trao đổi khi nhịp nội tại chưa thuận.\\nGIAO TRANH: giữ vị trí tuyến trước vừa đủ, ưu tiên mục tiêu gần và dễ tiếp cận.\\nRÚT: nếu hụt kỹ năng khống chế hoặc bị dồn sát thương, lùi về phía đồng đội.",
-            "BUTTERFLY • ĐI RỪNG\\n\\nĐẦU TRẬN: chọn vòng rừng an toàn, quan sát đường nào có đồng đội khống chế và đối thủ đẩy cao.\\nGANK: ping trước, chờ đối thủ dùng kỹ năng chạy trốn rồi mới áp sát.\\nGIAO TRANH: kiên nhẫn chờ mục tiêu thấp máu hoặc đối thủ lộ vị trí; tránh mở giao tranh đầu tiên khi chưa rõ kỹ năng khống chế.\\nSAU KHI HẠ GỤC: đánh giá lại máu và số người còn sống trước khi tiếp tục truy đuổi.",
-            "AOI • ĐI RỪNG\\n\\nTRƯỚC KHI MÓC: xác định điểm đáp, mục tiêu và đường thoát; không dùng dây chỉ để lao vào khi đồng đội ở xa.\\nGANK: chọn góc từ bên hông hoặc phía sau, ping để đồng đội chuẩn bị khống chế.\\nGIAO TRANH: ưu tiên mục tiêu máu thấp/đứng tách đội hình; tránh lao vào nơi nhiều khống chế chưa dùng.\\nRÚT LUI: giữ phương án thoát trước khi tiếp cận; nếu không còn đường an toàn thì bỏ truy đuổi."
+        val situations = arrayOf("ĐI ĐƯỜNG / FARM", "TRAO ĐỔI / GANK", "GIAO TRANH TỔNG", "ĐANG THUA / THIẾU TIỀN", "MẤT DẤU ĐỊCH", "ĐANG DẪN TRƯỚC")
+        val advice = arrayOf(
+            arrayOf(
+                "Giữ lính ở vị trí an toàn, ưu tiên ăn lính đủ vàng. Chỉ bước lên nhặt hoa khi biết vị trí rừng địch hoặc có đường lui.",
+                "Chọn góc vào có khoảng trống để nhặt hoa. Nếu nhịp hoa bị phá hoặc đối thủ giữ khống chế, dừng trao đổi và lùi.",
+                "Đợi đối thủ dùng khống chế quan trọng rồi mới tìm góc vào. Đừng lao sâu nếu đồng đội chưa ở gần; luôn chừa hướng lướt để thoát.",
+                "Bỏ pha trao đổi dài. Giữ lính gần trụ, ăn phần tài nguyên an toàn và chờ đồng đội hỗ trợ trước khi tranh mục tiêu.",
+                "Lùi khỏi bụi và sông khi rừng địch mất dấu. Ping cảnh báo; không dùng lướt để kiểm tra bụi tối.",
+                "Đẩy lính rồi mới đảo đường. Dùng lợi thế để ép trụ hoặc kiểm soát mục tiêu, không đuổi một người quá sâu."
+            ),
+            arrayOf(
+                "Ưu tiên trao đổi ngắn, tận dụng khi đối thủ vừa hụt kỹ năng. Đừng đứng lâu trong vùng hồi phục hoặc sát thương của đối thủ.",
+                "Ping trước khi lao vào. Dùng chuỗi kỹ năng để áp sát nhanh rồi rút về; nếu không có đồng đội theo, chỉ cấu rỉa.",
+                "Chờ tuyến trước mở giao tranh hoặc đối thủ lộ chủ lực. Vào sau khi kỹ năng khống chế nguy hiểm đã được dùng.",
+                "Giữ lính gần trụ, tránh đổi chiêu kéo dài. Chỉ hỗ trợ giao tranh gần nếu có đường rút rõ ràng.",
+                "Không đi qua sông một mình. Đánh dấu vị trí cuối cùng nhìn thấy và cảnh báo đường gần đó.",
+                "Tận dụng quyền đẩy lính để hỗ trợ rừng hoặc ép trụ. Giữ kỹ năng rút lui, không đổi mạng khi đang có lợi thế."
+            ),
+            arrayOf(
+                "Giữ khoảng cách vừa đủ để quan sát vòng nội tại. Đừng cố đánh khi kỹ năng khống chế chưa sẵn sàng hoặc lính đang ở vị trí xấu.",
+                "Canh nhịp nội tại và hướng di chuyển của đối thủ. Nếu hụt khống chế, kết thúc trao đổi và lùi thay vì cố nối chiêu.",
+                "Đứng ở rìa giao tranh, đánh mục tiêu gần và dễ chạm. Chỉ tiến sâu khi đồng đội đã tạo khoảng trống.",
+                "Ưu tiên ăn lính an toàn và giữ kỹ năng tự bảo vệ. Tránh đứng cao một mình để tranh tài nguyên.",
+                "Lùi về phía đồng đội, ping mất dấu và không dùng kỹ năng để dò bụi. Chờ thấy lại đối thủ rồi mới đẩy cao.",
+                "Dùng sức ép đường để đi cùng đồng đội kiểm soát mục tiêu. Không bỏ vị trí chỉ để đuổi một mục tiêu thấp máu."
+            ),
+            arrayOf(
+                "Hoàn thành vòng rừng an toàn, để ý đường nào có đồng đội khống chế và đối thủ đẩy cao. Không tranh bãi khi thiếu thông tin.",
+                "Ping trước, chờ đối thủ dùng kỹ năng chạy trốn hoặc đứng tách đội hình. Nếu đồng đội không thể theo, bỏ pha gank.",
+                "Không mở giao tranh đầu tiên. Chờ đối thủ thấp máu hoặc kỹ năng khống chế đã được dùng rồi mới chọn mục tiêu.",
+                "Ưu tiên vòng rừng an toàn và gank có tỷ lệ thành công cao. Tránh xâm lăng một mình; đổi mục tiêu nếu thiếu người.",
+                "Ping cảnh báo, kiểm tra các đường đang bị đẩy và tránh đi vào khu vực tối một mình. Ưu tiên bảo vệ bùa gần nhất.",
+                "Biến lợi thế thành mục tiêu: rồng, Caesar hoặc trụ khi đủ người. Sau một mạng hạ gục, kiểm tra máu và vị trí địch trước khi tiếp tục."
+            ),
+            arrayOf(
+                "Chọn vòng rừng và đường gank dựa trên lính, máu đồng đội và vị trí đối thủ. Đừng dùng dây để vào khu vực chưa có thông tin.",
+                "Chọn điểm móc và điểm đáp trước khi tiếp cận. Ping đồng đội; nếu mục tiêu còn kỹ năng thoát hoặc có nhiều khống chế, chờ thời cơ khác.",
+                "Giữ góc tiếp cận bên hông hoặc phía sau. Tránh lao thẳng vào đội hình còn đủ khống chế; giữ sẵn đường thoát.",
+                "Farm phần rừng an toàn, phối hợp cùng đồng đội và tránh xâm lăng khi thiếu tầm nhìn. Chỉ gank khi có góc vào và ra.",
+                "Không móc dây vào bụi tối để kiểm tra. Ping vị trí cuối cùng thấy địch và chọn đường di chuyển an toàn.",
+                "Dùng cơ động để tạo áp lực ở cánh hoặc bắt mục tiêu lẻ khi có thông tin. Đừng dùng hết kỹ năng di chuyển nếu sắp tranh mục tiêu."
+            )
         )
         val dialog = AlertDialog.Builder(this)
             .setTitle("CHỌN TRỢ LÝ TƯỚNG")
-            .setItems(heroes) { _, which ->
-                adviceCard?.text = guides[which] + "\\n\\nGỢI Ý THEO TRẬN: gửi ảnh minimap hoặc nhập tình huống để nhận quyết định cụ thể. Các gợi ý này là thủ công, không tự đọc trận hay điều khiển tướng."
-                adviceCard?.visibility = View.VISIBLE
-                root?.let { wm.updateViewLayout(it, params) }
+            .setItems(heroes) { _, heroIndex ->
+                val situationDialog = AlertDialog.Builder(this)
+                    .setTitle(heroes[heroIndex] + " • BẠN ĐANG GẶP TÌNH HUỐNG NÀO?")
+                    .setItems(situations) { _, situationIndex ->
+                        adviceCard?.text = heroes[heroIndex].uppercase() + "\n" +
+                            situations[situationIndex] + "\n\n" +
+                            advice[heroIndex][situationIndex] +
+                            "\n\nĐây là gợi ý thủ công. Hãy đối chiếu minimap, máu và vị trí đồng đội trước khi làm theo."
+                        adviceCard?.visibility = View.VISIBLE
+                        root?.let { wm.updateViewLayout(it, params) }
+                    }
+                    .setNegativeButton("QUAY LẠI", null)
+                    .create()
+                situationDialog.setOnShowListener { situationDialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
+                situationDialog.show()
+                situationDialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
             }
             .setNegativeButton("ĐÓNG", null)
             .create()
