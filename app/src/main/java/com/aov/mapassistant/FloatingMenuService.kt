@@ -39,11 +39,18 @@ class FloatingMenuService : Service() {
         params = WindowManager.LayoutParams(
             dp(64), dp(64),
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.TOP or Gravity.START; x = dp(18); y = dp(170) }
 
-        val hud = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
+        val hud = FrameLayout(this).apply {
+            clipChildren = false
+            clipToPadding = false
+            isClickable = false
+            isFocusable = false
+        }
         hud.addView(View(this).apply {
             background = panelBackground()
             visibility = View.GONE
@@ -78,6 +85,8 @@ class FloatingMenuService : Service() {
             background = actionBackground()
             elevation = dp(5).toFloat()
             contentDescription = "Ghi nhớ vị trí đối thủ"
+            isClickable = true
+            isFocusable = false
             setOnClickListener { showEnemyNoteDialog() }
         }
         hud.addView(enemyNoteButton, FrameLayout.LayoutParams(dp(252), dp(52), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
@@ -94,6 +103,8 @@ class FloatingMenuService : Service() {
             background = actionBackground()
             elevation = dp(5).toFloat()
             contentDescription = "Mở bộ đếm thời gian mục tiêu"
+            isClickable = true
+            isFocusable = false
             setOnClickListener { showObjectiveTimerDialog() }
         }
         hud.addView(objectiveTimerButton, FrameLayout.LayoutParams(dp(252), dp(52), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
@@ -125,6 +136,8 @@ class FloatingMenuService : Service() {
             elevation = dp(8).toFloat()
             contentDescription = "Đóng menu"
             visibility = View.GONE
+            isClickable = true
+            isFocusable = false
             setOnClickListener { confirmCloseMenu() }
         }
         hud.addView(closeButton, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.TOP or Gravity.END).apply {
@@ -140,6 +153,8 @@ class FloatingMenuService : Service() {
             background = orbBackground()
             elevation = dp(10).toFloat()
             contentDescription = "Mở menu chiến thuật"
+            isClickable = true
+            isFocusable = false
             setOnTouchListener(dragListener())
         }
         hud.addView(orb, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
@@ -160,6 +175,8 @@ class FloatingMenuService : Service() {
             background = actionBackground()
             elevation = dp(5).toFloat()
             contentDescription = label
+            isClickable = true
+            isFocusable = false
             setOnClickListener {
                 if (label == "TƯỚNG") {
                     showHeroAssistDialog()
@@ -276,6 +293,7 @@ class FloatingMenuService : Service() {
         adviceCard?.visibility = View.VISIBLE
         params.width = dp(280)
         params.height = dp(620)
+        view.requestLayout()
         wm.updateViewLayout(view, params)
     }
 
@@ -297,6 +315,7 @@ class FloatingMenuService : Service() {
         for (i in 0 until view.childCount - 1) view.getChildAt(i).visibility = View.GONE
         params.width = dp(64)
         params.height = dp(64)
+        view.requestLayout()
         wm.updateViewLayout(view, params)
     }
 
