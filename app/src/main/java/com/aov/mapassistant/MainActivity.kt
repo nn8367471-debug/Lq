@@ -475,7 +475,9 @@ class MainActivity : Activity() {
     }
 
     private fun handleCaptureIntent(intent: Intent?) {
-        intent?.getStringExtra("capture_uri")?.let { raw ->
+        val raw = intent?.getStringExtra("capture_uri") ?: return
+        intent.removeExtra("capture_uri")
+        run {
             val uri = Uri.parse(raw)
             val choices = arrayOf(
                 "CẮT MINIMAP • GÓC TRÊN TRÁI",
