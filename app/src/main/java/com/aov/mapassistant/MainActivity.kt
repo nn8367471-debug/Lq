@@ -179,6 +179,44 @@ class MainActivity : Activity() {
         output.setPadding(dp(14), dp(14), dp(14), dp(14))
         page.addView(output, margin(top = 14))
 
+        page.addView(text("LỘ TRÌNH & ĐẢO ĐƯỜNG", 13f, Color.WHITE, true).apply {
+            setPadding(dp(2), dp(20), 0, dp(8))
+        })
+        page.addView(text("Chọn vai trò để xem kế hoạch tham khảo. Điều chỉnh theo thế lính, tầm nhìn và vị trí thực tế.", 10f, muted).apply {
+            setPadding(dp(2), 0, 0, dp(9))
+        })
+        val routeRow1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        routeRow1.addView(routeButton("ĐI RỪNG") {
+            output.text = "KẾ HOẠCH ĐI RỪNG\\n\\n1. Bắt đầu ở bãi phù hợp với hướng gank dự kiến và trợ giúp đồng đội.\\n2. Quan sát đường nào có đối thủ dâng cao, đồng đội còn máu và có khống chế.\\n3. Chỉ gank khi có góc tiếp cận và đường rút; nếu không có cơ hội, tiếp tục farm.\\n4. Trước mục tiêu lớn, kiểm tra số người, máu, chiêu và tầm nhìn.\\n5. Nếu rừng địch lộ ở nửa bản đồ đối diện, cân nhắc lấy tài nguyên an toàn hoặc hỗ trợ đường gần."
+        }, weight())
+        routeRow1.addView(routeButton("ĐƯỜNG TRÊN") {
+            output.text = "KẾ HOẠCH ĐƯỜNG TRÊN\\n\\n1. Giữ lính ở vị trí an toàn khi chưa thấy rừng địch.\\n2. Chỉ đẩy cao khi biết vị trí đối thủ hoặc có hỗ trợ gần.\\n3. Đẩy xong mới đảo sông/chi viện; không bỏ đợt lính lớn vô ích.\\n4. Ping mất tích ngay khi đối thủ rời tầm nhìn.\\n5. Sau khi thắng trao đổi, ưu tiên lính và trụ thay vì đuổi sâu."
+        }, weight())
+        page.addView(routeRow1)
+        val routeRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        routeRow2.addView(routeButton("ĐƯỜNG GIỮA") {
+            output.text = "KẾ HOẠCH ĐƯỜNG GIỮA\\n\\n1. Dọn lính nhanh nhưng giữ kỹ năng thoát thân nếu sát thủ địch mất tích.\\n2. Đảo cánh có đồng đội sẵn sàng phối hợp và đối thủ đang dâng cao.\\n3. Không đi qua sông tối khi thiếu tầm nhìn.\\n4. Sau khi đảo đường, quay lại nhận lính đúng nhịp.\\n5. Ping hướng di chuyển nếu đối thủ giữa biến mất."
+        }, weight())
+        routeRow2.addView(routeButton("ĐƯỜNG DƯỚI / SP") {
+            output.text = "KẾ HOẠCH ĐƯỜNG DƯỚI & HỖ TRỢ\\n\\n1. Theo dõi vị trí rừng địch trước khi đẩy cao.\\n2. Giữ kỹ năng bảo vệ chủ lực hoặc khống chế mục tiêu có thể phối hợp.\\n3. Kiểm soát bụi và lối vào sông cùng đồng đội.\\n4. Chỉ rời đường khi xạ thủ có thể farm an toàn.\\n5. Trước mục tiêu, thống nhất người mở tầm nhìn và người giữ sát thương."
+        }, weight())
+        page.addView(routeRow2.apply { setPadding(0, dp(8), 0, 0) })
+
+        page.addView(text("NHẮC NHỞ THEO GIAI ĐOẠN", 11f, cyan, true).apply {
+            setPadding(dp(2), dp(18), 0, dp(8))
+        })
+        val phaseRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        phaseRow.addView(routeButton("ĐẦU TRẬN") {
+            output.text = "ĐẦU TRẬN\\n\\nƯu tiên ăn lính và tài nguyên an toàn. Quan sát hướng khởi đầu của rừng địch qua thông tin nhìn thấy. Tránh giao tranh kéo dài khi chưa rõ người hỗ trợ."
+        }, weight())
+        phaseRow.addView(routeButton("GIỮA TRẬN") {
+            output.text = "GIỮA TRẬN\\n\\nĐẩy lính trước khi di chuyển. Đi cùng đồng đội để kiểm soát khu vực mục tiêu. Khi hơn người, lấy trụ hoặc mục tiêu gần nhất; không tách lẻ đuổi địch."
+        }, weight())
+        phaseRow.addView(routeButton("CUỐI TRẬN") {
+            output.text = "CUỐI TRẬN\\n\\nĐi theo nhóm, giữ kỹ năng quan trọng và kiểm tra hồi sinh trước khi mở giao tranh. Không tự đi vào vùng tối. Sau khi thắng giao tranh, chọn công trình/mục tiêu có thể kết thúc an toàn."
+        }, weight())
+        page.addView(phaseRow)
+
         page.addView(text("HERO SELECTOR", 11f, muted, true).apply {
             setPadding(dp(2), dp(18), 0, dp(8))
         })
@@ -305,6 +343,17 @@ class MainActivity : Activity() {
             if (selected) Color.rgb(18, 65, 112) else Color.rgb(12, 21, 39), 10
         )
         setPadding(0, dp(12), 0, dp(12))
+    }
+
+    private fun routeButton(label: String, action: () -> Unit) = TextView(this).apply {
+        text = label
+        textSize = 10f
+        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+        setTextColor(Color.WHITE)
+        background = gradient(Color.rgb(23, 75, 120), Color.rgb(10, 29, 57), 12)
+        setPadding(dp(6), dp(14), dp(6), dp(14))
+        setOnClickListener { action() }
     }
 
     private fun heroButton(name: String, role: String, guide: String) = LinearLayout(this).apply {
