@@ -146,6 +146,20 @@ class MainActivity : Activity() {
         }
         page.addView(overlayButton, margin(bottom = 12))
 
+        val settingsButton = TextView(this).apply {
+            text = "⚙  CÀI ĐẶT MODULE & KHÔI PHỤC"
+            textSize = 11f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = gradient(Color.rgb(55, 72, 112), Color.rgb(24, 39, 72), 12)
+            setPadding(dp(12), dp(13), dp(12), dp(13))
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
+            }
+        }
+        page.addView(settingsButton, margin(bottom = 12))
+
         val menu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = gradient(Color.rgb(13, 22, 42), Color.rgb(9, 16, 32), 20)
