@@ -461,10 +461,15 @@ class MainActivity : Activity() {
             setPadding(0, dp(14), 0, 0)
         })
         setContentView(scroll)
+        handleCaptureIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
+        handleCaptureIntent(intent)
+    }
+
+    private fun handleCaptureIntent(intent: Intent?) {
         intent?.getStringExtra("capture_uri")?.let { raw ->
             val uri = Uri.parse(raw)
             val send = Intent(Intent.ACTION_SEND).apply {
