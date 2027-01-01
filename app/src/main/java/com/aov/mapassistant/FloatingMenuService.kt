@@ -553,9 +553,9 @@ class FloatingMenuService : Service() {
 
     private fun showHeroRouteDialog(hero: String) {
         val routes = if (hero == "Bijan") {
-            arrayOf("ĐI ĐƯỜNG TÀ / ĐẢO GIỮA", "CHIÊU CUỐI HỖ TRỢ TOÀN BẢN ĐỒ", "RÚT LUI SAU GIAO TRANH")
+            arrayOf("ĐI ĐƯỜNG TÀ / ĐẢO GIỮA", "CHIÊU CUỐI HỖ TRỢ TOÀN BẢN ĐỒ", "RÚT LUI SAU GIAO TRANH", "TÌM ĐỊCH ÍT MÁU NHẤT")
         } else {
-            arrayOf("ĐƯỜNG RỒNG / GIỮ VỊ TRÍ", "ĐẢO RA GIỮA CÙNG HỖ TRỢ", "ĐỔI VỊ TRÍ SAU KHI LỘ DIỆN")
+            arrayOf("ĐƯỜNG RỒNG / GIỮ VỊ TRÍ", "ĐẢO RA GIỮA CÙNG HỖ TRỢ", "ĐỔI VỊ TRÍ SAU KHI LỘ DIỆN", "TÌM ĐỊCH ÍT MÁU NHẤT")
         }
         val descriptions = if (hero == "Bijan") arrayOf(
             "SƠ ĐỒ TUYẾN (MINH HỌA)\nĐƯỜNG TÀ → MÉP SÔNG CÓ TẦM NHÌN → LỐI VÀO GIỮA → PHỐI HỢP GANK → QUAY LẠI ĐƯỜNG TÀ.\n\nĐẩy lính trước khi rời đường. Đi cùng tầm nhìn/đồng đội; nếu mất dấu rừng địch thì bỏ đoạn qua sông.",
@@ -569,15 +569,58 @@ class FloatingMenuService : Service() {
         val dialog = AlertDialog.Builder(this)
             .setTitle(hero + " • CHỌN TUYẾN DI CHUYỂN")
             .setItems(routes) { _, index ->
-                adviceCard?.text = hero + "\n" + routes[index] + "\n\n" + descriptions[index] +
-                    "\n\nĐây là sơ đồ chiến thuật khái quát, không phải minimap trực tiếp. Hãy đối chiếu bản đồ trận hiện tại."
-                adviceCard?.visibility = View.VISIBLE
-                root?.let { wm.updateViewLayout(it, params) }
+                if (index == 3) {
+                    showLowestHpTargetDialog(hero)
+                } else {
+                    adviceCard?.text = hero + "\n" + routes[index] + "\n\n" + descriptions[index] +
+                        "\n\nĐây là sơ đồ chiến thuật khái quát, không phải minimap trực tiếp. Hãy đối chiếu bản đồ trận hiện tại."
+                    adviceCard?.visibility = View.VISIBLE
+                    root?.let { wm.updateViewLayout(it, params) }
+                }
             }
             .setNegativeButton("ĐÓNG", null)
             .create()
         dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
         dialog.show()
+    }
+
+    private fun showLowestHpTargetDialog(hero: String) {
+        val lanes = arrayOf("ĐƯỜNG TÀ", "ĐƯỜNG GIỮA", "ĐƯỜNG RỒNG", "KHU VỰC RỪNG / SÔNG")
+        AlertDialog.Builder(this)
+            .setTitle("$hero • CHỌN VỊ TRÍ ĐỊCH ÍT MÁU")
+            .setMessage("Chọn đường nơi bạn vừa nhìn thấy địch có lượng máu thấp nhất. App chưa tự đọc minimap hoặc thanh máu; hãy chọn theo thông tin bạn xác nhận.")
+            .setItems(lanes) { _, laneIndex ->
+                val hpBands = arrayOf("RẤT THẤP (dưới 20%)", "THẤP (20–40%)", "TRUNG BÌNH (40–60%)", "TRÊN 60% / KHÔNG CHẮC")
+                AlertDialog.Builder(this)
+                    .setTitle("XÁC NHẬN MỨC MÁU ĐỊCH")
+                    .setItems(hpBands) { _, hpIndex ->
+                        val lane = lanes[laneIndex]
+                        val hp = hpBands[hpIndex]
+                        val route = when (laneIndex) {
+                            0 -> "Vị trí hiện tại → đường có tầm nhìn gần Đường Tà → tiếp cận cùng đồng đội → giữ đường rút."
+                            1 -> "Vị trí hiện tại → lối sông đã kiểm tra → mép Đường Giữa → phối hợp đồng đội; tránh bụi tối."
+                            2 -> "Vị trí hiện tại → lối an toàn về phía Đường Rồng → đi cùng đồng đội → không băng qua vùng tối."
+                            else -> "Vị trí hiện tại → kiểm tra minimap và lối sông → chỉ tiến vào khi có tầm nhìn/đồng đội xác nhận."
+                        }
+                        val heroTip = if (hero == "Bijan") {
+                            "Bijan: đẩy lính trước khi rời đường; chỉ dùng chiêu cuối khi đã xác nhận điểm đến và đồng đội có thể theo."
+                        } else {
+                            "Elsu: giữ vị trí sau đồng đội; không tự đi sâu để đuổi mục tiêu, ưu tiên góc bắn an toàn."
+                        }
+                        val caution = if (hpIndex == 3) {
+                            "Máu mục tiêu chưa chắc thấp: xác nhận lại trước khi quyết định truy đuổi."
+                        } else {
+                            "Ưu tiên mục tiêu ít máu chỉ khi đường tiếp cận an toàn và có thể rút lui."
+                        }
+                        adviceCard?.text = "$hero • HƯỚNG TỚI ĐỊCH ÍT MÁU NHẤT\n\nThông tin bạn chọn: $lane • $hp\n\nTUYẾN GỢI Ý (MINH HỌA)\n$route\n\n$heroTip\n\n$caution\n\nĐây là lựa chọn thủ công, không phải phát hiện tự động hay đường dẫn GPS trên minimap. Nếu địch đã khuất tầm nhìn, chỉ dùng vị trí cuối cùng làm tham khảo."
+                        adviceCard?.visibility = View.VISIBLE
+                        root?.let { wm.updateViewLayout(it, params) }
+                    }
+                    .setNegativeButton("QUAY LẠI", null)
+                    .create().also { it.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY); it.show() }
+            }
+            .setNegativeButton("QUAY LẠI", null)
+            .create().also { it.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY); it.show() }
     }
 
     private fun shareHeroSituation(hero: String, situation: String) {
