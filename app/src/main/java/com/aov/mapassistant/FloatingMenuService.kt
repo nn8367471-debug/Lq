@@ -47,7 +47,7 @@ class FloatingMenuService : Service() {
         hud.addView(View(this).apply {
             background = panelBackground()
             visibility = View.GONE
-        }, FrameLayout.LayoutParams(dp(280), dp(530), Gravity.TOP or Gravity.START))
+        }, FrameLayout.LayoutParams(dp(280), dp(620), Gravity.TOP or Gravity.START))
 
         val header = TextView(this).apply {
             text = "AOV  /  TRỢ LÝ CHIẾN THUẬT"
