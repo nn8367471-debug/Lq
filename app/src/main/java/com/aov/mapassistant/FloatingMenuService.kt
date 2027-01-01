@@ -10,6 +10,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.IBinder
 import android.os.CountDownTimer
 import android.view.Gravity
+import android.text.method.ScrollingMovementMethod
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -125,6 +126,9 @@ class FloatingMenuService : Service() {
             background = adviceBackground()
             visibility = View.GONE
             contentDescription = "Chi tiết hướng dẫn chiến thuật"
+            movementMethod = ScrollingMovementMethod()
+            isVerticalScrollBarEnabled = true
+            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
         }
         hud.addView(adviceCard, FrameLayout.LayoutParams(dp(310), dp(292), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
             topMargin = dp(340)
@@ -312,6 +316,7 @@ class FloatingMenuService : Service() {
         val view = root ?: return
         expanded = true
         for (i in 0 until view.childCount - 1) view.getChildAt(i).visibility = View.VISIBLE
+        view.getChildAt(view.childCount - 1).visibility = View.GONE
         adviceCard?.visibility = View.VISIBLE
         params.width = expandedMenuWidth
         params.height = dp(650)
@@ -337,6 +342,7 @@ class FloatingMenuService : Service() {
         val view = root ?: return
         expanded = false
         for (i in 0 until view.childCount - 1) view.getChildAt(i).visibility = View.GONE
+        view.getChildAt(view.childCount - 1).visibility = View.VISIBLE
         params.width = dp(64)
         params.height = dp(64)
         view.requestLayout()
