@@ -130,6 +130,7 @@ class MainActivity : Activity() {
         val heroRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         heroRow2.addView(heroButton("VERES", "ĐƯỜNG TRÊN", "Canh nội tại và giữ khoảng cách để nối chuỗi kỹ năng. Ưu tiên góc tung xích dễ trúng; nếu hụt khống chế thì lùi chờ hồi chiêu."), weight())
         heroRow2.addView(heroButton("BUTTERFLY", "ĐI RỪNG", "Theo dõi đường lính và trạng thái mục tiêu trước khi gank. Chọn giao tranh có thể kết liễu hoặc hỗ trợ hạ gục để tận dụng làm mới chiêu; tránh mở combat khi đồng đội chưa tới."), weight())
+        heroRow2.addView(heroButton("AOI", "ĐI RỪNG", "Tận dụng dây móc để di chuyển qua địa hình và chọn góc tiếp cận bất ngờ. Canh điểm bám chắc trước khi lao vào; giữ chiêu rút lui nếu chưa rõ vị trí đối thủ. Khi gank, phối hợp khống chế với đồng đội thay vì tự lao sâu."), weight())
         page.addView(heroRow2.apply { setPadding(0, dp(8), 0, 0) })
         val heroRow3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         heroRow3.addView(heroButton("BIJAN", "ĐƯỜNG TRÊN", "Dùng chiêu cuối để tạo áp lực di chuyển và phối hợp với đồng đội. Chốt hướng đi trước khi khởi hành; báo tín hiệu để đồng đội chuẩn bị theo nhịp."), weight())
