@@ -24,7 +24,6 @@ class FloatingMenuService : Service() {
     private var expanded = false
     private var touchSlop = 8
     private var adviceCard: TextView? = null
-    private var orb: TextView? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -39,53 +38,49 @@ class FloatingMenuService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.TOP or Gravity.START; x = dp(18); y = dp(170) }
 
-        val hud = FrameLayout(this).apply {
-            clipChildren = false
-            clipToPadding = false
-        }
-
-        val panel = View(this).apply {
+        val hud = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
+        hud.addView(View(this).apply {
             background = panelBackground()
             visibility = View.GONE
-        }
-        hud.addView(panel, FrameLayout.LayoutParams(dp(250), dp(380), Gravity.TOP or Gravity.START))
+        }, FrameLayout.LayoutParams(dp(280), dp(530), Gravity.TOP or Gravity.START))
 
         val header = TextView(this).apply {
-            text = "AOV  /  BẢNG CHIẾN THUẬT"
-            textSize = 13f
+            text = "AOV  /  TRỢ LÝ CHIẾN THUẬT"
+            textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             setTextColor(Color.rgb(190, 235, 255))
-            letterSpacing = 0.06f
             visibility = View.GONE
         }
-        hud.addView(header, FrameLayout.LayoutParams(dp(230), dp(34), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-            topMargin = dp(9)
+        hud.addView(header, FrameLayout.LayoutParams(dp(238), dp(38), Gravity.TOP or Gravity.START).apply {
+            leftMargin = dp(8); topMargin = dp(8)
         })
 
-        addAction(hud, "⌖", "ĐƯỜNG", "Ưu tiên bụi cỏ có tầm nhìn và đi cùng đồng đội khi qua sông. Mất dấu nhiều địch thì lùi, đừng kiểm tra bụi một mình.", Gravity.TOP or Gravity.START, dp(18), dp(52))
-        addAction(hud, "◈", "MỤC TIÊU", "Đẩy lính trước rồi mới di chuyển. Chỉ bắt đầu khi có người trong khu vực và đội bạn đủ sức tranh chấp. Nếu bất lợi, đổi sang đẩy đường hoặc lấy tài nguyên khác.", Gravity.TOP or Gravity.END, dp(18), dp(52))
-        addAction(hud, "⚔", "GIAO TRANH", "Đừng mở combat khi chủ lực ở xa. Chờ đối thủ dùng khống chế quan trọng, chọn lối vào và giữ sẵn đường rút. Sau khi thắng, lấy mục tiêu thay vì đuổi quá sâu.", Gravity.TOP or Gravity.START, dp(18), dp(146))
-        addAction(hud, "♜", "TƯỚNG", "Chọn tướng trong ứng dụng chính để xem ghi chú riêng: combo, góc tiếp cận, thời điểm vào giao tranh và đường rút.", Gravity.TOP or Gravity.END, dp(18), dp(146))
+        addAction(hud, "⌖", "BẢN ĐỒ", "ĐỌC BẢN ĐỒ\n1. Đẩy lính trước khi rời đường.\n2. Đi qua sông cùng đồng đội hoặc khi đã thấy rừng địch.\n3. Mất dấu từ 2 đối thủ trở lên: lùi khỏi bụi và trụ xa.\n4. Ping vị trí cuối cùng nhìn thấy; đây là hướng dẫn thủ công, không tự đọc minimap.", Gravity.TOP or Gravity.START, 14, 56)
+        addAction(hud, "◈", "MỤC TIÊU", "TRƯỚC KHI ĂN MỤC TIÊU\n1. Đẩy lính ở ít nhất một đường gần đó.\n2. Kiểm tra số đồng đội còn sống và máu hiện tại.\n3. Cắm mắt/kiểm tra lối vào, không đứng tụm trong vùng kỹ năng.\n4. Nếu thiếu người hoặc đối thủ đến trước, lùi và đổi mục tiêu.", Gravity.TOP or Gravity.END, 14, 56)
+        addAction(hud, "⚔", "GIAO TRANH", "QUYẾT ĐỊNH GIAO TRANH\nMỞ: đồng đội gần, chủ lực đối thủ lộ vị trí, bạn còn chiêu quan trọng.\nĐỢI: thiếu người, thiếu chiêu hoặc lính chưa đẩy.\nRÚT: mất lợi thế máu/người hoặc không còn đường thoát.\nSau khi thắng, ưu tiên trụ/mục tiêu thay vì đuổi sâu.", Gravity.TOP or Gravity.START, 14, 138)
+        addAction(hud, "♜", "TƯỚNG", "HƯỚNG DẪN TƯỚNG\nFlorentino: giữ nhịp nhặt hoa, chọn hướng lướt và chuẩn bị đường rút.\nZuka: trao đổi nhanh rồi rút, coi chừng rừng đối thủ.\nVeres: giữ khoảng cách, canh nội tại; hụt khống chế thì lùi.\nButterfly/Aoi: chọn góc gank, đừng lao sâu khi đồng đội chưa theo.\nMở ứng dụng chính để xem ghi chú chi tiết từng tướng.", Gravity.TOP or Gravity.END, 14, 138)
+        addAction(hud, "🛡", "TRANG BỊ", "CHỌN TRANG BỊ THEO TÌNH HUỐNG\n• Đối thủ hồi phục mạnh: cân nhắc trang bị giảm hồi phục.\n• Nhiều sát thương phép: ưu tiên kháng phép phù hợp vai trò.\n• Nhiều sát thương vật lý: cân nhắc giáp và hiệu ứng chống chịu.\n• Đang dẫn trước: giữ lợi thế, không mua đồ chỉ vì thấy đối thủ lên.\nKiểm tra chỉ số và phiên bản hiện tại trong game trước khi mua.", Gravity.TOP or Gravity.START, 14, 220)
+        addAction(hud, "◎", "ĐỐI THỦ", "SỔ THEO DÕI ĐỐI THỦ (NHẬP THỦ CÔNG)\nGhi nhớ: tướng nào vừa lộ diện, xuất hiện ở đâu, và lần cuối bạn nhìn thấy.\nNếu đối thủ biến mất khỏi bản đồ, ping cảnh báo đường gần nhất và chơi lùi.\nỨng dụng không tự nhận diện hay theo dõi người chơi trong trận.", Gravity.TOP or Gravity.END, 14, 220)
 
         adviceCard = TextView(this).apply {
-            text = "CHỌN MỘT MỤC\nChạm vào nút để xem gợi ý chiến thuật."
+            text = "CHỌN MỘT CHỨC NĂNG\n\nChạm vào 1 trong 6 thẻ phía trên để xem hướng dẫn từng bước."
             textSize = 11f
             typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
+            gravity = Gravity.TOP or Gravity.START
             setTextColor(Color.WHITE)
-            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setPadding(dp(13), dp(12), dp(13), dp(12))
             background = adviceBackground()
             visibility = View.GONE
-            contentDescription = "Thẻ gợi ý chiến thuật"
+            contentDescription = "Chi tiết hướng dẫn chiến thuật"
         }
-        hud.addView(adviceCard, FrameLayout.LayoutParams(dp(218), dp(76), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-            topMargin = dp(248)
+        hud.addView(adviceCard, FrameLayout.LayoutParams(dp(252), dp(150), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = dp(312)
         })
 
         val closeButton = TextView(this).apply {
             text = "×"
-            textSize = 26f
+            textSize = 27f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
@@ -96,11 +91,10 @@ class FloatingMenuService : Service() {
             setOnClickListener { confirmCloseMenu() }
         }
         hud.addView(closeButton, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.TOP or Gravity.END).apply {
-            topMargin = dp(8)
-            rightMargin = dp(8)
+            topMargin = dp(8); rightMargin = dp(8)
         })
 
-        orb = TextView(this).apply {
+        val orb = TextView(this).apply {
             text = "AOV"
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
@@ -108,7 +102,7 @@ class FloatingMenuService : Service() {
             setTextColor(Color.WHITE)
             background = orbBackground()
             elevation = dp(10).toFloat()
-            contentDescription = "Mở HUD chiến thuật"
+            contentDescription = "Mở menu chiến thuật"
             setOnTouchListener(dragListener())
         }
         hud.addView(orb, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
@@ -117,29 +111,25 @@ class FloatingMenuService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun addAction(
-        parent: FrameLayout, icon: String, label: String, message: String,
-        gravityFlags: Int, marginX: Int, marginY: Int
-    ) {
+    private fun addAction(parent: FrameLayout, icon: String, label: String, message: String,
+                          gravityFlags: Int, marginX: Int, marginY: Int) {
         val item = TextView(this).apply {
-            text = "$icon\n$label"
+            text = "$icon  $label"
             textSize = 10f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            setPadding(dp(4), dp(4), dp(4), dp(4))
+            setPadding(dp(5), dp(5), dp(5), dp(5))
             background = actionBackground()
-            elevation = dp(6).toFloat()
+            elevation = dp(5).toFloat()
             contentDescription = label
             setOnClickListener {
-                adviceCard?.text = "$label\n$message"
+                adviceCard?.text = "$label\n\n$message"
                 adviceCard?.visibility = View.VISIBLE
-                params.width = dp(250)
-                params.height = dp(380)
                 root?.let { wm.updateViewLayout(it, params) }
             }
         }
-        val lp = FrameLayout.LayoutParams(dp(96), dp(86), gravityFlags).apply {
+        val lp = FrameLayout.LayoutParams(dp(120), dp(68), gravityFlags).apply {
             if (gravityFlags and Gravity.END == Gravity.END) rightMargin = marginX else leftMargin = marginX
             topMargin = marginY
         }
@@ -150,23 +140,21 @@ class FloatingMenuService : Service() {
         if (expanded) return
         val view = root ?: return
         expanded = true
-        for (i in 0..7) view.getChildAt(i).visibility = View.VISIBLE
-        adviceCard?.visibility = View.GONE
-        params.width = dp(250)
-        params.height = dp(380)
+        for (i in 0..9) view.getChildAt(i).visibility = View.VISIBLE
+        adviceCard?.visibility = View.VISIBLE
+        params.width = dp(280)
+        params.height = dp(530)
         wm.updateViewLayout(view, params)
     }
 
     private fun confirmCloseMenu() {
         val dialog = AlertDialog.Builder(this)
             .setTitle("Đóng menu?")
-            .setMessage("Bạn có chắc muốn tắt menu chiến thuật nổi không?")
+            .setMessage("Bạn có chắc muốn thu gọn menu chiến thuật nổi không?")
             .setNegativeButton("HỦY", null)
             .setPositiveButton("XÁC NHẬN") { _, _ -> closeMenu() }
             .create()
-        dialog.setOnShowListener {
-            dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
-        }
+        dialog.setOnShowListener { dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
         dialog.show()
         dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
     }
@@ -174,7 +162,7 @@ class FloatingMenuService : Service() {
     private fun closeMenu() {
         val view = root ?: return
         expanded = false
-        for (i in 0..7) view.getChildAt(i).visibility = View.GONE
+        for (i in 0..9) view.getChildAt(i).visibility = View.GONE
         params.width = dp(64)
         params.height = dp(64)
         wm.updateViewLayout(view, params)
@@ -186,15 +174,11 @@ class FloatingMenuService : Service() {
         private var downX = 0f
         private var downY = 0f
         private var moved = false
-
         override fun onTouch(v: View, e: MotionEvent): Boolean {
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    startX = params.x
-                    startY = params.y
-                    downX = e.rawX
-                    downY = e.rawY
-                    moved = false
+                    startX = params.x; startY = params.y
+                    downX = e.rawX; downY = e.rawY; moved = false
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -220,7 +204,6 @@ class FloatingMenuService : Service() {
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
     private fun orbBackground() = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         colors = intArrayOf(Color.rgb(0, 211, 255), Color.rgb(18, 75, 205), Color.rgb(8, 18, 54))
@@ -228,33 +211,28 @@ class FloatingMenuService : Service() {
         gradientRadius = dp(78).toFloat()
         setStroke(dp(2), Color.rgb(135, 239, 255))
     }
-
     private fun actionBackground() = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
-        cornerRadius = dp(22).toFloat()
+        cornerRadius = dp(16).toFloat()
         colors = intArrayOf(Color.rgb(34, 83, 137), Color.rgb(9, 23, 49))
         gradientType = GradientDrawable.LINEAR_GRADIENT
         orientation = GradientDrawable.Orientation.TL_BR
         setStroke(dp(1), Color.rgb(65, 190, 255))
     }
-
     private fun panelBackground() = GradientDrawable().apply {
-        setColor(Color.argb(238, 4, 12, 29))
-        cornerRadius = dp(30).toFloat()
+        setColor(Color.argb(245, 4, 12, 29))
+        cornerRadius = dp(28).toFloat()
         setStroke(dp(1), Color.argb(220, 55, 190, 255))
     }
-
     private fun adviceBackground() = GradientDrawable().apply {
         setColor(Color.argb(250, 12, 29, 53))
         cornerRadius = dp(18).toFloat()
         setStroke(dp(1), Color.rgb(64, 183, 245))
     }
-
     override fun onDestroy() {
         root?.let { try { wm.removeView(it) } catch (_: Exception) { } }
         root = null
         adviceCard = null
-        orb = null
         super.onDestroy()
     }
 }
