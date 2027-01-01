@@ -176,8 +176,12 @@ class MainActivity : Activity() {
         page.addView(heroRow2.apply { setPadding(0, dp(8), 0, 0) })
         val heroRow3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         heroRow3.addView(heroButton("BIJAN", "ĐƯỜNG TRÊN", "Dùng chiêu cuối để tạo áp lực di chuyển và phối hợp với đồng đội. Chốt hướng đi trước khi khởi hành; báo tín hiệu để đồng đội chuẩn bị theo nhịp."), weight())
-        heroRow3.addView(View(this), weight())
+        heroRow3.addView(heroButton("ELSU", "ĐƯỜNG DƯỚI", "Giữ vị trí có tầm nhìn và đường rút. Dùng kỹ năng ngắm khi đối thủ khó tiếp cận hoặc đang lộ hướng di chuyển; đừng đứng yên quá lâu để ngắm khi đội đang cần sát thương liên tục. Đặt mắt/kiểm tra bụi theo tình huống."), weight())
         page.addView(heroRow3.apply { setPadding(0, dp(8), 0, 0) })
+        val heroRow4 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        heroRow4.addView(heroButton("YUE", "ĐƯỜNG GIỮA", "Giữ khoảng cách và tận dụng tầm đánh để cấu rỉa trước giao tranh. Theo dõi sát thủ đối phương trước khi đứng cao; dùng chiêu cuối để tạo khoảng cách hoặc kết liễu khi có góc an toàn. Đẩy lính rồi mới đảo đường."), weight())
+        heroRow4.addView(heroButton("GRakk", "ĐỠ ĐÒN / HỖ TRỢ", "Ẩn vị trí để tạo áp lực kéo, nhưng không câu kéo vô ích khi đồng đội ở xa. Ưu tiên mục tiêu ít cơ động hoặc đang mất tầm nhìn; báo hiệu trước khi tung khống chế và giữ vị trí bảo vệ chủ lực khi giao tranh tổng."), weight())
+        page.addView(heroRow4.apply { setPadding(0, dp(8), 0, 0) })
 
         page.addView(text("BẢN ĐỒ MINH HỌA • CHƯA NHẬN DIỆN MINIMAP TRỰC TIẾP", 9f, muted).apply {
             gravity = Gravity.CENTER
