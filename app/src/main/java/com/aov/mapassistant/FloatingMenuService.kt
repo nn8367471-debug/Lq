@@ -14,6 +14,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.EditText
 import android.widget.TextView
 import kotlin.math.abs
 
@@ -63,8 +64,24 @@ class FloatingMenuService : Service() {
         addAction(hud, "🛡", "TRANG BỊ", "CHỌN TRANG BỊ THEO TÌNH HUỐNG\n• Đối thủ hồi phục mạnh: cân nhắc trang bị giảm hồi phục.\n• Nhiều sát thương phép: ưu tiên kháng phép phù hợp vai trò.\n• Nhiều sát thương vật lý: cân nhắc giáp và hiệu ứng chống chịu.\n• Đang dẫn trước: giữ lợi thế, không mua đồ chỉ vì thấy đối thủ lên.\nKiểm tra chỉ số và phiên bản hiện tại trong game trước khi mua.", Gravity.TOP or Gravity.START, 14, 220)
         addAction(hud, "◎", "ĐỐI THỦ", "SỔ THEO DÕI ĐỐI THỦ (NHẬP THỦ CÔNG)\nGhi nhớ: tướng nào vừa lộ diện, xuất hiện ở đâu, và lần cuối bạn nhìn thấy.\nNếu đối thủ biến mất khỏi bản đồ, ping cảnh báo đường gần nhất và chơi lùi.\nỨng dụng không tự nhận diện hay theo dõi người chơi trong trận.", Gravity.TOP or Gravity.END, 14, 220)
 
+        val enemyNoteButton = TextView(this).apply {
+            text = "◎  GHI NHỚ ĐỊCH"
+            textSize = 10f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            background = actionBackground()
+            elevation = dp(5).toFloat()
+            contentDescription = "Ghi nhớ vị trí đối thủ"
+            setOnClickListener { showEnemyNoteDialog() }
+        }
+        hud.addView(enemyNoteButton, FrameLayout.LayoutParams(dp(252), dp(58), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = dp(300)
+        })
+
         adviceCard = TextView(this).apply {
-            text = "CHỌN MỘT CHỨC NĂNG\n\nChạm vào 1 trong 6 thẻ phía trên để xem hướng dẫn từng bước."
+            text = "CHỌN MỘT CHỨC NĂNG\n\nChạm vào thẻ để xem hướng dẫn. Dùng GHI NHỚ ĐỊCH để lưu lần cuối nhìn thấy."
             textSize = 11f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.TOP or Gravity.START
@@ -74,8 +91,8 @@ class FloatingMenuService : Service() {
             visibility = View.GONE
             contentDescription = "Chi tiết hướng dẫn chiến thuật"
         }
-        hud.addView(adviceCard, FrameLayout.LayoutParams(dp(252), dp(150), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-            topMargin = dp(312)
+        hud.addView(adviceCard, FrameLayout.LayoutParams(dp(252), dp(190), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = dp(370)
         })
 
         val closeButton = TextView(this).apply {
@@ -140,10 +157,10 @@ class FloatingMenuService : Service() {
         if (expanded) return
         val view = root ?: return
         expanded = true
-        for (i in 0..9) view.getChildAt(i).visibility = View.VISIBLE
+        for (i in 0..10) view.getChildAt(i).visibility = View.VISIBLE
         adviceCard?.visibility = View.VISIBLE
         params.width = dp(280)
-        params.height = dp(530)
+        params.height = dp(580)
         wm.updateViewLayout(view, params)
     }
 
@@ -162,10 +179,45 @@ class FloatingMenuService : Service() {
     private fun closeMenu() {
         val view = root ?: return
         expanded = false
-        for (i in 0..9) view.getChildAt(i).visibility = View.GONE
+        for (i in 0..10) view.getChildAt(i).visibility = View.GONE
         params.width = dp(64)
         params.height = dp(64)
         wm.updateViewLayout(view, params)
+    }
+
+    private fun showEnemyNoteDialog() {
+        val saved = getSharedPreferences("aov_enemy_notes", MODE_PRIVATE)
+        val input = EditText(this).apply {
+            hint = "Ví dụ: Nakroth - rừng - gần Rồng"
+            setText(saved.getString("last_note", ""))
+            setSingleLine(false)
+            minLines = 2
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("GHI NHỚ ĐỐI THỦ")
+            .setMessage("Nhập tướng, đường/khu vực và vị trí cuối cùng nhìn thấy. Đây là ghi chú thủ công, không phải định vị trực tiếp.")
+            .setView(input)
+            .setNegativeButton("HỦY", null)
+            .setNeutralButton("XÓA GHI CHÚ") { _, _ ->
+                saved.edit().remove("last_note").apply()
+                adviceCard?.text = "SỔ ĐỐI THỦ\n\nĐã xóa ghi chú."
+                adviceCard?.visibility = View.VISIBLE
+            }
+            .setPositiveButton("LƯU") { _, _ ->
+                val note = input.text.toString().trim()
+                if (note.isNotEmpty()) {
+                    saved.edit().putString("last_note", note).putLong("saved_at", System.currentTimeMillis()).apply()
+                    adviceCard?.text = "SỔ ĐỐI THỦ\n\nLần cuối nhìn thấy:\n$note\n\nLưu ý: vị trí có thể đã thay đổi. Hãy kiểm tra minimap trước khi quyết định."
+                } else {
+                    adviceCard?.text = "SỔ ĐỐI THỦ\n\nChưa có ghi chú. Nhấn GHI NHỚ ĐỊCH để nhập thông tin."
+                }
+                adviceCard?.visibility = View.VISIBLE
+            }
+            .create()
+        dialog.setOnShowListener { dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
+        dialog.show()
+        dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
     }
 
     private fun dragListener() = object : View.OnTouchListener {
