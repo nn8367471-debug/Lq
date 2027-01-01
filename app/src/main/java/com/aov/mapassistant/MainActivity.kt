@@ -2,6 +2,9 @@ package com.aov.mapassistant
 
 import android.app.Activity
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Color
@@ -52,6 +55,28 @@ class MainActivity : Activity() {
         hero.addView(text("Kiểm soát bản đồ. Chọn quyết định.", 17f, Color.WHITE, true).apply { setPadding(0, dp(6), 0, dp(3)) })
         hero.addView(text("Công cụ gợi ý chiến thuật — không tự điều khiển game.", 11f, muted))
         page.addView(hero, margin(top = 16, bottom = 12))
+
+        val overlayButton = TextView(this).apply {
+            text = "◈  BẬT MENU NỔI TRÊN MÀN HÌNH"
+            textSize = 13f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = gradient(Color.rgb(19, 112, 165), Color.rgb(13, 62, 112), 14)
+            setPadding(dp(12), dp(15), dp(12), dp(15))
+            setOnClickListener {
+                if (android.provider.Settings.canDrawOverlays(this@MainActivity)) {
+                    startService(Intent(this@MainActivity, FloatingMenuService::class.java))
+                    output.text = "▸ Menu nổi đã được bật. Chạm nút AOV nổi để mở/thu gọn, giữ và kéo để di chuyển."
+                } else {
+                    startActivity(Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName")
+                    ))
+                }
+            }
+        }
+        page.addView(overlayButton, margin(bottom = 12))
 
         val menu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
