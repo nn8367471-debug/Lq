@@ -173,6 +173,24 @@ class FloatingMenuService : Service() {
             topMargin = dp(412)
         })
 
+        val minimizeButton = TextView(this).apply {
+            text = "−"
+            textSize = 24f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = actionBackground()
+            elevation = dp(8).toFloat()
+            contentDescription = "Thu nhỏ menu về nút AOV AI"
+            visibility = View.GONE
+            isClickable = true
+            isFocusable = false
+            setOnClickListener { closeMenu() }
+        }
+        hud.addView(minimizeButton, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.TOP or Gravity.END).apply {
+            topMargin = dp(8); rightMargin = dp(50)
+        })
+
         val closeButton = TextView(this).apply {
             text = "×"
             textSize = 27f
@@ -338,8 +356,8 @@ class FloatingMenuService : Service() {
         expanded = true
         for (i in 0 until view.childCount - 1) view.getChildAt(i).visibility = View.VISIBLE
         adviceCard?.visibility = View.VISIBLE
-        params.width = dp(280)
-        params.height = dp(620)
+        params.width = dp(350)
+        params.height = dp(650)
         view.requestLayout()
         wm.updateViewLayout(view, params)
     }
