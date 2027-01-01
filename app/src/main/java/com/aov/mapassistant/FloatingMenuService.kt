@@ -91,7 +91,7 @@ class FloatingMenuService : Service() {
 
     private fun addOrbitalAction(
         parent: FrameLayout, icon: String, label: String, message: String,
-        gravity: Int, marginX: Int, marginY: Int
+        gravityFlags: Int, marginX: Int, marginY: Int
     ) {
         val item = TextView(this).apply {
             text = "$icon\n$label"
@@ -111,8 +111,8 @@ class FloatingMenuService : Service() {
                 root?.let { wm.updateViewLayout(it, params) }
             }
         }
-        val lp = FrameLayout.LayoutParams(dp(82), dp(82), gravity).apply {
-            if (gravity and Gravity.END == Gravity.END) rightMargin = marginX else leftMargin = marginX
+        val lp = FrameLayout.LayoutParams(dp(82), dp(82), gravityFlags).apply {
+            if (gravityFlags and Gravity.END == Gravity.END) rightMargin = marginX else leftMargin = marginX
             topMargin = marginY
         }
         parent.addView(item, lp)
