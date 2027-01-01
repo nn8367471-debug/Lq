@@ -180,8 +180,9 @@ class ScreenCaptureService : Service() {
         virtualDisplay = null
         try { reader?.close() } catch (_: Exception) {}
         reader = null
-        try { projection?.stop() } catch (_: Exception) {}
+        val activeProjection = projection
         projection = null
+        try { activeProjection?.stop() } catch (_: Exception) {}
         worker?.quitSafely()
         worker = null
         handler = null
