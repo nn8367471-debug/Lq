@@ -283,6 +283,45 @@ class MainActivity : Activity() {
         page.addView(fightStatus, margin(top = 6))
         refreshFightStatus()
 
+        page.addView(text("TRỢ LÝ TRANG BỊ & KHẮC CHẾ", 11f, cyan, true).apply {
+            setPadding(dp(2), dp(20), 0, dp(8))
+        })
+        page.addView(text("Gợi ý tình huống tổng quát; hãy đối chiếu phiên bản game và đội hình thực tế.", 10f, muted).apply {
+            setPadding(dp(2), 0, 0, dp(8))
+        })
+        val buildRow1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        buildRow1.addView(routeButton("ĐẤU SĨ / TOP") {
+            output.text = "GỢI Ý TRANG BỊ ĐẤU SĨ\\n\\n• Khi bị dồn sát thương vật lý: cân nhắc giáp và khả năng chống chịu.\\n• Khi đối thủ hồi phục mạnh: cân nhắc trang bị giảm hồi phục phù hợp.\\n• Khi cần bám đuổi: ưu tiên hiệu ứng tăng tốc/áp sát nếu bộ trang bị cho phép.\\n• Khi đang dẫn: cân bằng sát thương và sống sót, đừng chỉ lên toàn sát thương.\\n\\nĐây là nguyên tắc chọn món theo tình huống, không phải build cố định."
+        }, weight())
+        buildRow1.addView(routeButton("SÁT THỦ / RỪNG") {
+            output.text = "GỢI Ý TRANG BỊ SÁT THỦ\\n\\n• Đối thủ nhiều máu và chống chịu: chọn cách xuyên giáp/xuyên kháng phù hợp.\\n• Đối thủ nhiều khống chế: cân nhắc phương án phòng thủ hoặc giải khống chế nếu có.\\n• Đội đang thiếu sát thương: ưu tiên ngưỡng sát thương cần thiết nhưng vẫn phải có đường rút.\\n• Không lên theo thói quen; xem đội hình địch và trạng thái trận."
+        }, weight())
+        page.addView(buildRow1)
+        val buildRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        buildRow2.addView(routeButton("PHÁP SƯ") {
+            output.text = "GỢI Ý TRANG BỊ PHÁP SƯ\\n\\n• Địch có hồi phục mạnh: cân nhắc giảm hồi phục phép.\\n• Địch lên kháng phép: cân nhắc xuyên kháng phép.\\n• Bị sát thủ áp sát: thêm lựa chọn sống sót/phòng thủ phù hợp.\\n• Cần cấu rỉa kéo dài: chú ý năng lượng, hồi chiêu và tầm kỹ năng."
+        }, weight())
+        buildRow2.addView(routeButton("XẠ THỦ / SP") {
+            output.text = "GỢI Ý XẠ THỦ & HỖ TRỢ\\n\\n• Xạ thủ: ưu tiên giữ vị trí, sát thương ổn định và phòng thủ khi bị áp sát.\\n• Hỗ trợ: chọn chống chịu hoặc hiệu ứng hỗ trợ theo nguồn sát thương chủ lực của địch.\\n• Nếu đội thiếu mở giao tranh, trao đổi với đồng đội trước khi chọn hướng trang bị.\\n• Không rời chủ lực khi sát thủ địch chưa lộ diện."
+        }, weight())
+        page.addView(buildRow2.apply { setPadding(0, dp(8), 0, 0) })
+        val matchupRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        matchupRow.addView(routeButton("GẶP SÁT THỦ") {
+            output.text = "ĐỐI ĐẦU SÁT THỦ\\n\\n1. Theo dõi vị trí cuối cùng nhìn thấy; không tự đi vào bụi tối.\\n2. Giữ kỹ năng thoát thân hoặc khống chế để ngắt nhịp áp sát.\\n3. Đứng gần đồng đội có khả năng bảo vệ.\\n4. Cân nhắc trang bị phòng thủ nếu thường xuyên bị dồn sát thương.\\n5. Ping mất tích và lùi sớm khi không thấy sát thủ."
+        }, weight())
+        matchupRow.addView(routeButton("GẶP ĐỘI HỒI PHỤC") {
+            output.text = "ĐỐI ĐẦU ĐỘI HỒI PHỤC\\n\\n1. Trao đổi với đồng đội để có nguồn giảm hồi phục phù hợp.\\n2. Tập trung hiệu ứng lên mục tiêu hồi phục mạnh, đúng thời điểm.\\n3. Đừng kéo dài giao tranh bất lợi khi đối thủ có lợi thế hồi phục.\\n4. Ưu tiên khống chế hoặc dồn sát thương phối hợp thay vì đánh rời rạc."
+        }, weight())
+        page.addView(matchupRow.apply { setPadding(0, dp(8), 0, 0) })
+        val matchupRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        matchupRow2.addView(routeButton("GẶP NHIỀU KHỐNG CHẾ") {
+            output.text = "ĐỐI ĐẦU NHIỀU KHỐNG CHẾ\\n\\n1. Không đi đầu khi chưa biết kỹ năng khống chế đã dùng chưa.\\n2. Giữ khoảng cách và chờ đối thủ dùng kỹ năng quan trọng.\\n3. Cân nhắc phương án chống chịu/giải khống chế phù hợp với tướng.\\n4. Chia góc tiến vào để tránh cả đội bị khống chế cùng lúc."
+        }, weight())
+        matchupRow2.addView(routeButton("GẶP NHIỀU ĐỠ ĐÒN") {
+            output.text = "ĐỐI ĐẦU NHIỀU ĐỠ ĐÒN\\n\\n1. Không dồn toàn bộ kỹ năng vào tuyến trước nếu chủ lực địch còn an toàn.\\n2. Phối hợp xuyên giáp/xuyên kháng theo loại sát thương của đội.\\n3. Giữ vị trí để đánh liên tục, tránh bị mở giao tranh bất ngờ.\\n4. Chọn mục tiêu theo góc tiếp cận và khả năng kết liễu thực tế."
+        }, weight())
+        page.addView(matchupRow2.apply { setPadding(0, dp(8), 0, 0) })
+
         page.addView(text("NHẬT KÝ TRẬN ĐẤU", 11f, cyan, true).apply {
             setPadding(dp(2), dp(20), 0, dp(8))
         })
