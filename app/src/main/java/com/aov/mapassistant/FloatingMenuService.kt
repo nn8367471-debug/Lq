@@ -389,11 +389,7 @@ class FloatingMenuService : Service() {
             .setMessage("Nhập tướng, đường/khu vực và vị trí cuối cùng nhìn thấy. Đây là ghi chú thủ công, không phải định vị trực tiếp.")
             .setView(input)
             .setNegativeButton("HỦY", null)
-            .setNeutralButton("XÓA GHI CHÚ") { _, _ ->
-                saved.edit().remove("last_note").apply()
-                adviceCard?.text = "SỔ ĐỐI THỦ\n\nĐã xóa ghi chú."
-                adviceCard?.visibility = View.VISIBLE
-            }
+            .setNeutralButton("XEM LỊCH SỬ", null)
             .setPositiveButton("LƯU") { _, _ ->
                 val note = input.text.toString().trim()
                 if (note.isNotEmpty()) {
@@ -421,7 +417,13 @@ class FloatingMenuService : Service() {
                 adviceCard?.visibility = View.VISIBLE
             }
             .create()
-        dialog.setOnShowListener { dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
+        dialog.setOnShowListener {
+            dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                showEnemyHistory(saved)
+                dialog.dismiss()
+            }
+        }
         dialog.show()
         dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
     }
