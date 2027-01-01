@@ -29,6 +29,7 @@ class FloatingMenuService : Service() {
     private var objectiveTimer: CountDownTimer? = null
     private var timerRemainingMs: Long = 0L
     private var timerRunning = false
+    private var expandedMenuWidth = 0
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -51,11 +52,11 @@ class FloatingMenuService : Service() {
             isClickable = false
             isFocusable = false
         }
-        val menuWidth = minOf(dp(350), (resources.displayMetrics.widthPixels - dp(16)).coerceAtLeast(dp(280)))
+        expandedMenuWidth = minOf(dp(350), (resources.displayMetrics.widthPixels - dp(16)).coerceAtLeast(dp(280)))
         hud.addView(View(this).apply {
             background = panelBackground()
             visibility = View.GONE
-        }, FrameLayout.LayoutParams(menuWidth, dp(650), Gravity.TOP or Gravity.START))
+        }, FrameLayout.LayoutParams(expandedMenuWidth, dp(650), Gravity.TOP or Gravity.START))
 
         val header = TextView(this).apply {
             text = "AOV MAP ASSISTANT"
@@ -357,7 +358,7 @@ class FloatingMenuService : Service() {
         expanded = true
         for (i in 0 until view.childCount - 1) view.getChildAt(i).visibility = View.VISIBLE
         adviceCard?.visibility = View.VISIBLE
-        params.width = menuWidth
+        params.width = expandedMenuWidth
         params.height = dp(650)
         params.x = params.x.coerceAtMost((resources.displayMetrics.widthPixels - params.width).coerceAtLeast(0))
         params.y = params.y.coerceAtMost((resources.displayMetrics.heightPixels - params.height).coerceAtLeast(0))
