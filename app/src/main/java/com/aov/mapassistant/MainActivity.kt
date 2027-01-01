@@ -127,10 +127,22 @@ class MainActivity : Activity() {
         }
         menu.addView(text("QUICK MENU", 10f, muted, true).apply { setPadding(dp(2), 0, 0, dp(9)) })
         val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        tabs.addView(tab("MAP", true), weight())
-        tabs.addView(tab("TACTIC", false), weight())
-        tabs.addView(tab("HERO", false), weight())
-        tabs.addView(tab("MORE", false), weight())
+        val mapTab = tab("MAP", true).apply {
+            setOnClickListener { output.text = "BẢN ĐỒ CHIẾN THUẬT\n\nĐây là sơ đồ minh họa, chưa đọc minimap trực tiếp. Hãy tự đánh dấu vị trí đối thủ vừa lộ diện và ping đường đang nguy hiểm." }
+        }
+        val tacticTab = tab("TACTIC", false).apply {
+            setOnClickListener { output.text = "CHIẾN THUẬT\n\nĐẩy lính trước khi đảo đường. Chỉ tranh mục tiêu khi đủ người, có tầm nhìn và còn kỹ năng quan trọng. Nếu mất dấu nhiều đối thủ, lùi khỏi vùng nguy hiểm." }
+        }
+        val heroTab = tab("HERO", false).apply {
+            setOnClickListener { output.text = "TRỢ LÝ TƯỚNG\n\nChọn tướng ở mục HERO SELECTOR bên dưới để xem hướng dẫn riêng về vị trí, kỹ năng và cách phối hợp." }
+        }
+        val moreTab = tab("MORE", false).apply {
+            setOnClickListener { output.text = "CÔNG CỤ KHÁC\n\nAI Coach hiện chuyển câu hỏi/ảnh sang ChatGPT. Theo dõi đối thủ và vị trí minimap hiện vẫn cần nhập hoặc quan sát thủ công." }
+        }
+        tabs.addView(mapTab, weight())
+        tabs.addView(tacticTab, weight())
+        tabs.addView(heroTab, weight())
+        tabs.addView(moreTab, weight())
         menu.addView(tabs)
         page.addView(menu)
 
