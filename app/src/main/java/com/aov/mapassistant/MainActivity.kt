@@ -354,6 +354,23 @@ class MainActivity : Activity() {
         private val markers = mutableListOf<Pair<Float, Float>>()
         private var downAt = 0L
         private val paint = Paint(3)
+        init {
+            val raw = context.getSharedPreferences("aov_map_notes", android.content.Context.MODE_PRIVATE)
+                .getString("danger_markers", "") ?: ""
+            raw.split(";").forEach { entry ->
+                val parts = entry.split(",")
+                if (parts.size == 2) {
+                    val x = parts[0].toFloatOrNull()
+                    val y = parts[1].toFloatOrNull()
+                    if (x != null && y != null) markers.add(x.coerceIn(0f, 1f) to y.coerceIn(0f, 1f))
+                }
+            }
+        }
+        private fun saveMarkers() {
+            val raw = markers.joinToString(";") { "${it.first},${it.second}" }
+            context.getSharedPreferences("aov_map_notes", android.content.Context.MODE_PRIVATE)
+                .edit().putString("danger_markers", raw).apply()
+        }
         private val roads = Paint(3).apply {
             color = Color.rgb(100, 133, 170)
             style = Paint.Style.STROKE
@@ -416,6 +433,7 @@ class MainActivity : Activity() {
                         if (markers.size >= 12) markers.removeAt(0)
                         markers.add(nx to ny)
                     }
+                    saveMarkers()
                     invalidate()
                     onMarkersChanged(markers.size)
                     performClick()
