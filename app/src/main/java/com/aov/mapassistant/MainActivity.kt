@@ -217,6 +217,26 @@ class MainActivity : Activity() {
         }, weight())
         page.addView(phaseRow)
 
+        page.addView(text("CHỌN TÌNH HUỐNG ĐỂ NHẬN GỢI Ý", 11f, cyan, true).apply {
+            setPadding(dp(2), dp(18), 0, dp(8))
+        })
+        val stateRow1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        stateRow1.addView(routeButton("ĐANG DẪN") {
+            output.text = "ĐANG DẪN\\n\\nBảo toàn lợi thế: đẩy lính trước khi ăn mục tiêu, đi cùng đồng đội và tránh đổi mạng không cần thiết. Ưu tiên công trình gần nhất sau khi thắng giao tranh."
+        }, weight())
+        stateRow1.addView(routeButton("ĐANG HÒA") {
+            output.text = "THẾ TRẬN CÂN BẰNG\\n\\nTìm lợi thế nhỏ từ lính, tầm nhìn và số người. Chỉ mở giao tranh khi có kỹ năng phối hợp hoặc đối thủ mắc lỗi vị trí."
+        }, weight())
+        page.addView(stateRow1)
+        val stateRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        stateRow2.addView(routeButton("ĐANG THUA") {
+            output.text = "ĐANG BỊ DẪN\\n\\nThu hẹp khu vực farm an toàn, dọn lính gần trụ và tránh đi lẻ. Chờ đối thủ mắc lỗi hoặc bắt lẻ có đủ đồng đội; không tranh mục tiêu khi thiếu người và tầm nhìn."
+        }, weight())
+        stateRow2.addView(routeButton("MẤT DẤU ĐỊCH") {
+            output.text = "MẤT DẤU ĐỐI THỦ\\n\\nPing cảnh báo đường gần nhất, lùi khỏi bụi và không đi qua sông tối. Chỉ dùng vị trí cuối cùng nhìn thấy như dữ liệu cũ, không xem đó là vị trí hiện tại."
+        }, weight())
+        page.addView(stateRow2.apply { setPadding(0, dp(8), 0, 0) })
+
         page.addView(text("HERO SELECTOR", 11f, muted, true).apply {
             setPadding(dp(2), dp(18), 0, dp(8))
         })
