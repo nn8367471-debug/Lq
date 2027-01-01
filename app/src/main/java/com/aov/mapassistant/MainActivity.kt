@@ -6,112 +6,157 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Color
 import android.graphics.Path
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 class MainActivity : Activity() {
-    private val bg = Color.rgb(8, 15, 31)
-    private val panel = Color.rgb(19, 31, 55)
-    private val cyan = Color.rgb(67, 190, 255)
-    private lateinit var status: TextView
+    private val bg = Color.rgb(5, 10, 24)
+    private val panel = Color.rgb(15, 25, 47)
+    private val panel2 = Color.rgb(22, 36, 64)
+    private val cyan = Color.rgb(57, 205, 255)
+    private val muted = Color.rgb(145, 164, 193)
+    private lateinit var output: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = bg
         window.navigationBarColor = bg
 
-        val root = LinearLayout(this).apply {
+        val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(18, 22, 18, 16)
-            setBackgroundColor(bg)
+            setPadding(dp(16), dp(18), dp(16), dp(18))
+            background = gradient(bg, bg, 0)
         }
+        val scroll = ScrollView(this).apply { isFillViewport = true; addView(page) }
 
-        val header = TextView(this).apply {
-            text = "AOV  /  MAP ASSISTANT"
-            textSize = 21f
-            setTextColor(Color.WHITE)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-        }
-        root.addView(header)
-
-        val sub = TextView(this).apply {
-            text = "TRỢ LÝ CHIẾN THUẬT • BẢN THỬ"
-            textSize = 11f
-            setTextColor(cyan)
-            setPadding(0, 5, 0, 14)
-        }
-        root.addView(sub)
-
-        val map = MiniMapView(this)
-        root.addView(map, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.15f
-        ).apply { bottomMargin = 14 })
-
-        val section = TextView(this).apply {
-            text = "CÔNG CỤ TRẬN ĐẤU"
-            textSize = 13f
-            setTextColor(Color.LTGRAY)
-            setPadding(2, 0, 0, 8)
-        }
-        root.addView(section)
-
-        val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row1.addView(toolButton("Đường đi an toàn", "Gợi ý: đi theo phần rừng an toàn, tránh khu vực chưa có tầm nhìn."))
-        row1.addView(toolButton("Mục tiêu lớn", "Nhắc chiến thuật: kiểm tra vị trí đồng đội và đối thủ trước khi ăn mục tiêu."))
-        root.addView(row1)
-
-        val row2 = LinearLayout(this).apply {
+        val top = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, 8, 0, 0)
+            gravity = Gravity.CENTER_VERTICAL
         }
-        row2.addView(toolButton("Giao tranh", "Gợi ý: chờ đồng đội gần vị trí, quan sát bản đồ trước khi mở giao tranh."))
-        row2.addView(toolButton("Tướng & kỹ năng", "Chọn tướng và xem ghi chú combo, vai trò, cách khắc chế trong bản cập nhật sau."))
-        root.addView(row2)
+        val brand = column()
+        brand.addView(text("AOV  /  TACTICAL", 19f, Color.WHITE, true))
+        brand.addView(text("MAP ASSISTANT  •  v0.2", 10f, cyan, true).apply { setPadding(0, dp(4), 0, 0) })
+        top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        top.addView(pill("●  READY", Color.rgb(26, 75, 73), Color.rgb(93, 245, 196)))
+        page.addView(top)
 
-        status = TextView(this).apply {
-            text = "Chọn một công cụ để xem gợi ý."
-            textSize = 13f
-            setTextColor(Color.WHITE)
-            setBackgroundColor(panel)
-            setPadding(14, 14, 14, 14)
-            setLineSpacing(3f, 1f)
+        val hero = column().apply {
+            background = gradient(Color.rgb(18, 37, 70), Color.rgb(10, 19, 40), 22)
+            setPadding(dp(14), dp(14), dp(14), dp(14))
         }
-        root.addView(status, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = 12 })
+        hero.addView(text("TACTICAL CONTROL PANEL", 11f, cyan, true))
+        hero.addView(text("Kiểm soát bản đồ. Chọn quyết định.", 17f, Color.WHITE, true).apply { setPadding(0, dp(6), 0, dp(3)) })
+        hero.addView(text("Công cụ gợi ý chiến thuật — không tự điều khiển game.", 11f, muted))
+        page.addView(hero, margin(top = 16, bottom = 12))
 
-        val foot = TextView(this).apply {
-            text = "BẢN ĐỒ MINH HỌA • Chưa đọc minimap trực tiếp từ game"
-            textSize = 10f
-            setTextColor(Color.GRAY)
+        val menu = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = gradient(Color.rgb(13, 22, 42), Color.rgb(9, 16, 32), 20)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+        }
+        menu.addView(text("QUICK MENU", 10f, muted, true).apply { setPadding(dp(2), 0, 0, dp(9)) })
+        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        tabs.addView(tab("MAP", true), weight())
+        tabs.addView(tab("TACTIC", false), weight())
+        tabs.addView(tab("HERO", false), weight())
+        tabs.addView(tab("MORE", false), weight())
+        menu.addView(tabs)
+        page.addView(menu)
+
+        val mapTitle = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(17), 0, dp(8))
+        }
+        mapTitle.addView(text("BẢN ĐỒ CHIẾN THUẬT", 13f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
+        mapTitle.addView(text("MINI MAP / DEMO", 9f, cyan, true))
+        page.addView(mapTitle)
+
+        page.addView(MiniMapView(this), LinearLayout.LayoutParams(-1, dp(220)))
+
+        page.addView(text("TACTICAL MODULES", 11f, muted, true).apply { setPadding(dp(2), dp(16), 0, dp(9)) })
+        val r1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        r1.addView(module("⌖", "ĐƯỜNG ĐI", "Gợi ý tuyến di chuyển an toàn, ưu tiên khu vực có tầm nhìn."), weight())
+        r1.addView(module("◈", "MỤC TIÊU", "Nhắc kiểm tra vị trí đồng đội và đối thủ trước mục tiêu lớn."), weight())
+        page.addView(r1)
+        val r2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        r2.addView(module("⚔", "GIAO TRANH", "Gợi ý chờ đồng đội, kiểm tra bản đồ và chọn thời điểm tham chiến."), weight())
+        r2.addView(module("♜", "TƯỚNG", "Khu ghi chú combo, vai trò và cách khắc chế tướng."), weight())
+        page.addView(r2.apply { setPadding(0, dp(9), 0, 0) })
+
+        output = text("▸  Chọn một module để xem hướng dẫn.", 12f, Color.WHITE)
+        output.background = gradient(Color.rgb(18, 31, 54), Color.rgb(12, 21, 39), 14)
+        output.setPadding(dp(14), dp(14), dp(14), dp(14))
+        page.addView(output, margin(top = 14))
+
+        page.addView(text("BẢN ĐỒ MINH HỌA • CHƯA NHẬN DIỆN MINIMAP TRỰC TIẾP", 9f, muted).apply {
             gravity = Gravity.CENTER
-            setPadding(0, 12, 0, 0)
-        }
-        root.addView(foot)
-        setContentView(root)
+            setPadding(0, dp(14), 0, 0)
+        })
+        setContentView(scroll)
     }
 
-    private fun toolButton(label: String, message: String): TextView {
-        return TextView(this).apply {
-            text = label
-            textSize = 13f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setBackgroundColor(panel)
-            setPadding(8, 18, 8, 18)
-            setOnClickListener { status.text = message }
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                .apply { marginEnd = 7 }
+    private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    private fun weight() = LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(7) }
+    private fun margin(top: Int = 0, bottom: Int = 0) =
+        LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(top); bottomMargin = dp(bottom) }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun gradient(a: Int, b: Int, radius: Int): GradientDrawable =
+        GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(a, b)).apply {
+            cornerRadius = dp(radius).toFloat()
+            setStroke(dp(1), Color.rgb(37, 63, 96))
         }
+
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = android.graphics.Typeface.DEFAULT_BOLD
+        }
+
+    private fun pill(label: String, fill: Int, color: Int) = TextView(this).apply {
+        text = label
+        textSize = 9f
+        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        setTextColor(color)
+        gravity = Gravity.CENTER
+        background = gradient(fill, fill, 30)
+        setPadding(dp(10), dp(7), dp(10), dp(7))
+    }
+
+    private fun tab(label: String, selected: Boolean) = TextView(this).apply {
+        text = label
+        textSize = 10f
+        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+        setTextColor(if (selected) Color.WHITE else muted)
+        background = gradient(
+            if (selected) Color.rgb(24, 102, 151) else Color.rgb(17, 29, 51),
+            if (selected) Color.rgb(18, 65, 112) else Color.rgb(12, 21, 39), 10
+        )
+        setPadding(0, dp(12), 0, dp(12))
+    }
+
+    private fun module(symbol: String, title: String, message: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = gradient(Color.rgb(22, 39, 67), Color.rgb(13, 23, 43), 15)
+        setPadding(dp(12), dp(13), dp(10), dp(13))
+        addView(text(symbol, 21f, cyan, true))
+        addView(text(title, 11f, Color.WHITE, true).apply { setPadding(0, dp(7), 0, dp(4)) })
+        addView(text("MỞ MODULE  ↗", 9f, cyan, true))
+        setOnClickListener { output.text = "▸  $title\n\n$message" }
     }
 
     private class MiniMapView(context: android.content.Context) : View(context) {
-        private val fill = Paint(3)
-        private val line = Paint(3).apply {
-            color = Color.rgb(111, 145, 183)
+        private val paint = Paint(3)
+        private val roads = Paint(3).apply {
+            color = Color.rgb(100, 133, 170)
             style = Paint.Style.STROKE
             strokeWidth = 7f
             strokeCap = Paint.Cap.ROUND
@@ -120,31 +165,35 @@ class MainActivity : Activity() {
             super.onDraw(canvas)
             val w = width.toFloat()
             val h = height.toFloat()
-            fill.color = Color.rgb(22, 48, 62)
-            canvas.drawRoundRect(0f, 0f, w, h, 22f, 22f, fill)
-            fill.color = Color.rgb(35, 78, 75)
-            canvas.drawCircle(w * .25f, h * .27f, w * .12f, fill)
-            canvas.drawCircle(w * .72f, h * .72f, w * .13f, fill)
-            canvas.drawCircle(w * .72f, h * .25f, w * .10f, fill)
-            val p = Path().apply {
+            paint.color = Color.rgb(14, 42, 54)
+            canvas.drawRoundRect(0f, 0f, w, h, 24f, 24f, paint)
+            paint.color = Color.rgb(27, 67, 67)
+            canvas.drawCircle(w * .25f, h * .27f, w * .13f, paint)
+            canvas.drawCircle(w * .73f, h * .73f, w * .14f, paint)
+            canvas.drawCircle(w * .73f, h * .25f, w * .10f, paint)
+            val path = Path().apply {
                 moveTo(w * .12f, h * .88f); lineTo(w * .50f, h * .50f); lineTo(w * .88f, h * .12f)
                 moveTo(w * .12f, h * .12f); lineTo(w * .50f, h * .50f); lineTo(w * .88f, h * .88f)
                 moveTo(w * .08f, h * .50f); lineTo(w * .92f, h * .50f)
             }
-            canvas.drawPath(p, line)
-            drawDot(canvas, w * .12f, h * .88f, Color.rgb(60, 175, 255))
-            drawDot(canvas, w * .88f, h * .12f, Color.rgb(255, 75, 95))
-            drawDot(canvas, w * .50f, h * .50f, Color.rgb(255, 207, 76))
-            drawDot(canvas, w * .12f, h * .12f, Color.rgb(60, 175, 255))
-            drawDot(canvas, w * .88f, h * .88f, Color.rgb(255, 75, 95))
-            fill.color = Color.WHITE
-            fill.textSize = 25f
-            fill.textAlign = Paint.Align.CENTER
-            canvas.drawText("BẢN ĐỒ CHIẾN THUẬT", w / 2f, 30f, fill)
+            canvas.drawPath(path, roads)
+            dot(canvas, w * .12f, h * .88f, Color.rgb(55, 174, 255))
+            dot(canvas, w * .12f, h * .12f, Color.rgb(55, 174, 255))
+            dot(canvas, w * .88f, h * .12f, Color.rgb(255, 76, 97))
+            dot(canvas, w * .88f, h * .88f, Color.rgb(255, 76, 97))
+            dot(canvas, w * .50f, h * .50f, Color.rgb(255, 205, 74))
+            paint.color = Color.WHITE
+            paint.textSize = 12f
+            paint.textAlign = Paint.Align.LEFT
+            canvas.drawText("BLUE BASE", 16f, h - 15f, paint)
+            paint.textAlign = Paint.Align.RIGHT
+            canvas.drawText("RED BASE", w - 16f, 22f, paint)
         }
-        private fun drawDot(canvas: Canvas, x: Float, y: Float, color: Int) {
-            fill.color = color
-            canvas.drawCircle(x, y, 10f, fill)
+        private fun dot(canvas: Canvas, x: Float, y: Float, color: Int) {
+            paint.color = color
+            canvas.drawCircle(x, y, 8f, paint)
+            paint.color = Color.argb(65, Color.red(color), Color.green(color), Color.blue(color))
+            canvas.drawCircle(x, y, 15f, paint)
         }
     }
 }
