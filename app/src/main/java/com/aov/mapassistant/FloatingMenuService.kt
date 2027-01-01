@@ -31,6 +31,7 @@ class FloatingMenuService : Service() {
     private var timerRemainingMs: Long = 0L
     private var timerRunning = false
     private var expandedMenuWidth = 0
+    private var selectedAction: TextView? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -204,6 +205,9 @@ class FloatingMenuService : Service() {
             isClickable = true
             isFocusable = false
             setOnClickListener {
+                selectedAction?.background = actionBackground()
+                selectedAction = it as? TextView
+                selectedAction?.background = selectedActionBackground()
                 if (label == "TƯỚNG") {
                     showHeroAssistDialog()
                 } else {
@@ -561,6 +565,14 @@ class FloatingMenuService : Service() {
         setColor(Color.argb(250, 5, 13, 29))
         cornerRadius = dp(30).toFloat()
         setStroke(dp(1), Color.argb(230, 74, 205, 255))
+    }
+    private fun selectedActionBackground() = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = dp(19).toFloat()
+        colors = intArrayOf(Color.rgb(18, 112, 150), Color.rgb(8, 48, 82))
+        gradientType = GradientDrawable.LINEAR_GRADIENT
+        orientation = GradientDrawable.Orientation.TL_BR
+        setStroke(dp(2), Color.rgb(110, 238, 255))
     }
     private fun adviceBackground() = GradientDrawable().apply {
         setColor(Color.argb(252, 10, 25, 46))
