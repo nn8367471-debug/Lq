@@ -32,6 +32,8 @@ class FloatingMenuService : Service() {
     private var timerRemainingMs: Long = 0L
     private var timerRunning = false
     private var expandedMenuWidth = 0
+    private var menuContentWidth = 0
+    private var actionButtonWidth = 0
     private var selectedAction: TextView? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -55,7 +57,9 @@ class FloatingMenuService : Service() {
             isClickable = false
             isFocusable = false
         }
-        expandedMenuWidth = minOf(dp(350), (resources.displayMetrics.widthPixels - dp(16)).coerceAtLeast(dp(280)))
+        expandedMenuWidth = minOf(dp(350), (resources.displayMetrics.widthPixels - dp(16)).coerceAtLeast(dp(220)))
+        menuContentWidth = (expandedMenuWidth - dp(24)).coerceAtLeast(dp(196))
+        actionButtonWidth = ((menuContentWidth - dp(12)) / 2).coerceAtLeast(dp(92))
         hud.addView(View(this).apply {
             background = panelBackground()
             visibility = View.GONE
@@ -113,7 +117,7 @@ class FloatingMenuService : Service() {
             isFocusable = false
             setOnClickListener { showEnemyNoteDialog() }
         }
-        hud.addView(enemyNoteButton, FrameLayout.LayoutParams(dp(310), dp(48), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+        hud.addView(enemyNoteButton, FrameLayout.LayoutParams(menuContentWidth, dp(48), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
             topMargin = dp(232)
         })
 
@@ -149,7 +153,7 @@ class FloatingMenuService : Service() {
             isVerticalScrollBarEnabled = true
             overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
         }
-        hud.addView(adviceCard, FrameLayout.LayoutParams(dp(310), dp(292), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+        hud.addView(adviceCard, FrameLayout.LayoutParams(menuContentWidth, dp(292), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
             topMargin = dp(340)
         })
 
@@ -235,7 +239,7 @@ class FloatingMenuService : Service() {
                 }
             }
         }
-        val lp = FrameLayout.LayoutParams(dp(154), dp(50), gravityFlags).apply {
+        val lp = FrameLayout.LayoutParams(actionButtonWidth, dp(50), gravityFlags).apply {
             if (gravityFlags and Gravity.END == Gravity.END) rightMargin = marginX else leftMargin = marginX
             topMargin = marginY
         }
