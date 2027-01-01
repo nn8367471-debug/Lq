@@ -237,6 +237,50 @@ class MainActivity : Activity() {
         }, weight())
         page.addView(stateRow2.apply { setPadding(0, dp(8), 0, 0) })
 
+        page.addView(text("KIỂM TRA TRƯỚC GIAO TRANH", 11f, cyan, true).apply {
+            setPadding(dp(2), dp(18), 0, dp(7))
+        })
+        page.addView(text("Tự đánh dấu theo tình hình trận. Trạng thái được lưu trên điện thoại.", 10f, muted).apply {
+            setPadding(dp(2), 0, 0, dp(6))
+        })
+        val fightPrefs = getSharedPreferences("aov_fight_check", MODE_PRIVATE)
+        val fightChecks = listOf(
+            "Đồng đội chủ lực đang ở gần",
+            "Đã kiểm tra vị trí rừng địch",
+            "Có tầm nhìn lối vào giao tranh",
+            "Chiêu quan trọng / phép bổ trợ sẵn sàng",
+            "Có thể rút lui nếu giao tranh xấu"
+        )
+        val fightStatus = text("", 11f, Color.WHITE, true).apply {
+            background = gradient(Color.rgb(18, 31, 54), Color.rgb(12, 21, 39), 12)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+        }
+        val fightToggles = mutableListOf<Switch>()
+        fun refreshFightStatus() {
+            val ready = fightToggles.count { it.isChecked }
+            fightStatus.text = "ĐÃ KIỂM TRA: $ready/5\\n" + when {
+                ready == 5 -> "Các điều kiện đã được đánh dấu. Vẫn cần đánh giá tình huống thực tế."
+                ready >= 3 -> "Còn thiếu một số điều kiện. Kiểm tra lại trước khi mở giao tranh."
+                else -> "Chưa đủ thông tin để chủ động giao tranh. Ưu tiên quan sát và giữ vị trí."
+            }
+        }
+        fightChecks.forEachIndexed { index, label ->
+            val check = Switch(this).apply {
+                text = label
+                textSize = 11f
+                setTextColor(Color.WHITE)
+                isChecked = fightPrefs.getBoolean("check_$index", false)
+                setOnCheckedChangeListener { _, checked ->
+                    fightPrefs.edit().putBoolean("check_$index", checked).apply()
+                    refreshFightStatus()
+                }
+            }
+            fightToggles.add(check)
+            page.addView(check)
+        }
+        page.addView(fightStatus, margin(top = 6))
+        refreshFightStatus()
+
         page.addView(text("HERO SELECTOR", 11f, muted, true).apply {
             setPadding(dp(2), dp(18), 0, dp(8))
         })
