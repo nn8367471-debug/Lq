@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
+import android.content.ClipData
 import android.provider.Settings
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -17,6 +18,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 class MainActivity : Activity() {
+    private val pickImageRequest = 701
     private val bg = Color.rgb(5, 10, 24)
     private val panel = Color.rgb(15, 25, 47)
     private val panel2 = Color.rgb(22, 36, 64)
@@ -55,6 +57,46 @@ class MainActivity : Activity() {
         hero.addView(text("Kiểm soát bản đồ. Chọn quyết định.", 17f, Color.WHITE, true).apply { setPadding(0, dp(6), 0, dp(3)) })
         hero.addView(text("Công cụ gợi ý chiến thuật — không tự điều khiển game.", 11f, muted))
         page.addView(hero, margin(top = 16, bottom = 12))
+
+        val aiCard = column().apply {
+            background = gradient(Color.rgb(16, 42, 72), Color.rgb(8, 20, 40), 18)
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+        }
+        aiCard.addView(text("✦  AI COACH  /  CHATGPT", 12f, cyan, true))
+        aiCard.addView(text("Hỏi chiến thuật hoặc gửi ảnh trận đấu để ChatGPT phân tích.", 11f, Color.WHITE).apply {
+            setPadding(0, dp(6), 0, dp(10))
+        })
+        val aiRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val askAi = TextView(this).apply {
+            text = "HỎI CHATGPT"
+            textSize = 10f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = gradient(Color.rgb(20, 111, 166), Color.rgb(12, 57, 103), 12)
+            setPadding(dp(8), dp(13), dp(8), dp(13))
+            setOnClickListener { sharePromptToChatGPT() }
+        }
+        val analyzeImage = TextView(this).apply {
+            text = "PHÂN TÍCH ẢNH"
+            textSize = 10f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = gradient(Color.rgb(35, 82, 133), Color.rgb(15, 37, 76), 12)
+            setPadding(dp(8), dp(13), dp(8), dp(13))
+            setOnClickListener {
+                val pick = Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*"; addCategory(Intent.CATEGORY_OPENABLE) }
+                startActivityForResult(Intent.createChooser(pick, "Chọn ảnh trận đấu"), pickImageRequest)
+            }
+        }
+        aiRow.addView(askAi, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(7) })
+        aiRow.addView(analyzeImage, LinearLayout.LayoutParams(0, -2, 1f))
+        aiCard.addView(aiRow)
+        aiCard.addView(text("Mở ChatGPT để trò chuyện; câu trả lời hiện trong ChatGPT, chưa nằm trực tiếp trong app.", 9f, muted).apply {
+            setPadding(0, dp(9), 0, 0)
+        })
+        page.addView(aiCard, margin(bottom = 12))
 
         val overlayButton = TextView(this).apply {
             text = "◈  BẬT MENU NỔI TRÊN MÀN HÌNH"
@@ -142,6 +184,36 @@ class MainActivity : Activity() {
             setPadding(0, dp(14), 0, 0)
         })
         setContentView(scroll)
+    }
+
+    private fun sharePromptToChatGPT() {
+        val prompt = "Bạn là trợ lý chiến thuật Liên Quân. Hãy trả lời bằng tiếng Việt, ngắn gọn và cụ thể. " +
+            "Phân tích tình huống trận đấu tôi mô tả; hỏi lại nếu thiếu dữ kiện. " +
+            "Ưu tiên đề xuất hành động tiếp theo: farm, gank, đẩy trụ, tranh mục tiêu hay rút lui. " +
+            "Không khẳng định vị trí đối thủ nếu chưa có bằng chứng. Hãy bắt đầu bằng: Tôi cần phân tích tình huống nào?"
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, prompt)
+        }
+        startActivity(Intent.createChooser(send, "Mở trợ lý ChatGPT"))
+    }
+
+    @Deprecated("Deprecated in Android, retained for compatibility with the current project")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == pickImageRequest && resultCode == RESULT_OK) {
+            val uri = data?.data ?: return
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "image/*"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_TEXT,
+                    "Hãy phân tích ảnh trận Liên Quân này: đọc minimap nếu nhìn rõ, đánh giá nguy cơ, rồi đề xuất hành động tiếp theo. " +
+                    "Nêu rõ phần nào chắc chắn và phần nào chỉ là phỏng đoán.")
+                clipData = ClipData.newUri(contentResolver, "Ảnh trận đấu", uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(send, "Gửi ảnh cho ChatGPT"))
+        }
     }
 
     private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
