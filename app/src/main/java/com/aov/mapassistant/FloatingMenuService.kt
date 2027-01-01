@@ -225,9 +225,11 @@ class FloatingMenuService : Service() {
         val dialog = AlertDialog.Builder(this)
             .setTitle("CHỌN TRỢ LÝ TƯỚNG")
             .setItems(heroes) { _, heroIndex ->
+                var selectedSituation = situations.first()
                 val situationDialog = AlertDialog.Builder(this)
                     .setTitle(heroes[heroIndex] + " • BẠN ĐANG GẶP TÌNH HUỐNG NÀO?")
                     .setItems(situations) { _, situationIndex ->
+                        selectedSituation = situations[situationIndex]
                         adviceCard?.text = heroes[heroIndex].uppercase() + "\n" +
                             situations[situationIndex] + "\n\n" +
                             advice[heroIndex][situationIndex] +
@@ -241,7 +243,7 @@ class FloatingMenuService : Service() {
                 situationDialog.setOnShowListener {
                     situationDialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
                     situationDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
-                        shareHeroSituation(heroes[heroIndex], situations[situationIndex])
+                        shareHeroSituation(heroes[heroIndex], selectedSituation)
                         situationDialog.dismiss()
                     }
                 }
