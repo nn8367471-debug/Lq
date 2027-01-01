@@ -321,9 +321,9 @@ class MainActivity : Activity() {
                         val stamp = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
                         val note = noteInput.text.toString().trim().ifBlank { "Chưa thêm ghi chú." }
                         val old = journalPrefs.getString("entries", "") ?: ""
-                        val entry = "[$stamp] $result\\n$note"
-                        val updated = (listOf(entry) + old.split("\\n\\n").filter { it.isNotBlank() })
-                            .take(10).joinToString("\\n\\n")
+                        val entry = "[$stamp] $result\n$note"
+                        val updated = (listOf(entry) + old.split("\n\n").filter { it.isNotBlank() })
+                            .take(10).joinToString("\n\n")
                         journalPrefs.edit().putString("entries", updated).apply()
                         refreshJournal()
                         output.text = "Đã lưu nhật ký trận $result."
