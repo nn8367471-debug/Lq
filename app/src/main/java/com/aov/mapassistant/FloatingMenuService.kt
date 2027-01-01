@@ -161,9 +161,13 @@ class FloatingMenuService : Service() {
             elevation = dp(5).toFloat()
             contentDescription = label
             setOnClickListener {
-                adviceCard?.text = "$label\n\n$message"
-                adviceCard?.visibility = View.VISIBLE
-                root?.let { wm.updateViewLayout(it, params) }
+                if (label == "TƯỚNG") {
+                    showHeroAssistDialog()
+                } else {
+                    adviceCard?.text = "$label\\n\\n$message"
+                    adviceCard?.visibility = View.VISIBLE
+                    root?.let { wm.updateViewLayout(it, params) }
+                }
             }
         }
         val lp = FrameLayout.LayoutParams(dp(120), dp(68), gravityFlags).apply {
@@ -171,6 +175,29 @@ class FloatingMenuService : Service() {
             topMargin = marginY
         }
         parent.addView(item, lp)
+    }
+
+    private fun showHeroAssistDialog() {
+        val heroes = arrayOf("Florentino", "Zuka", "Veres", "Butterfly", "Aoi")
+        val guides = arrayOf(
+            "FLORENTINO • ĐƯỜNG TRÊN\\n\\nTRƯỚC KHI ĐẤU: nhìn hướng rừng địch và giữ lính ở vị trí an toàn.\\nTRAO ĐỔI: chỉ lao vào khi thấy đường nhặt hoa; ưu tiên giữ nhịp và chọn hướng lướt không bị chặn.\\nCHIÊU CUỐI: chọn góc có khoảng trống để nhặt hoa, đừng dùng khi đồng đội chưa thể theo.\\nRÚT LUI: xác định sẵn bụi/trụ gần nhất; nếu hụt nhịp hoặc mất máu nhiều thì dừng truy đuổi.",
+            "ZUKA • ĐƯỜNG TRÊN\\n\\nTRƯỚC KHI ĐẤU: kiểm tra bản đồ nhỏ và vị trí rừng địch.\\nTRAO ĐỔI: dùng chuỗi kỹ năng ngắn để cấu rỉa rồi lùi về vùng an toàn; đừng đứng đánh kéo dài nếu đối thủ có hồi phục.\\nĐẢO ĐƯỜNG: đẩy lính trước, chọn góc tiếp cận có đồng đội hỗ trợ.\\nCẢNH BÁO: không đuổi mục tiêu vào bụi tối hoặc qua sông khi chưa thấy người đi rừng.",
+            "VERES • ĐƯỜNG TRÊN\\n\\nGIỮ KHOẢNG CÁCH: đứng ở tầm có thể đánh thường nhưng vẫn né được kỹ năng khống chế.\\nNỘI TẠI: quan sát vòng nội tại và chọn thời điểm áp sát; không cố trao đổi khi nhịp nội tại chưa thuận.\\nGIAO TRANH: giữ vị trí tuyến trước vừa đủ, ưu tiên mục tiêu gần và dễ tiếp cận.\\nRÚT: nếu hụt kỹ năng khống chế hoặc bị dồn sát thương, lùi về phía đồng đội.",
+            "BUTTERFLY • ĐI RỪNG\\n\\nĐẦU TRẬN: chọn vòng rừng an toàn, quan sát đường nào có đồng đội khống chế và đối thủ đẩy cao.\\nGANK: ping trước, chờ đối thủ dùng kỹ năng chạy trốn rồi mới áp sát.\\nGIAO TRANH: kiên nhẫn chờ mục tiêu thấp máu hoặc đối thủ lộ vị trí; tránh mở giao tranh đầu tiên khi chưa rõ kỹ năng khống chế.\\nSAU KHI HẠ GỤC: đánh giá lại máu và số người còn sống trước khi tiếp tục truy đuổi.",
+            "AOI • ĐI RỪNG\\n\\nTRƯỚC KHI MÓC: xác định điểm đáp, mục tiêu và đường thoát; không dùng dây chỉ để lao vào khi đồng đội ở xa.\\nGANK: chọn góc từ bên hông hoặc phía sau, ping để đồng đội chuẩn bị khống chế.\\nGIAO TRANH: ưu tiên mục tiêu máu thấp/đứng tách đội hình; tránh lao vào nơi nhiều khống chế chưa dùng.\\nRÚT LUI: giữ phương án thoát trước khi tiếp cận; nếu không còn đường an toàn thì bỏ truy đuổi."
+        )
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("CHỌN TRỢ LÝ TƯỚNG")
+            .setItems(heroes) { _, which ->
+                adviceCard?.text = guides[which] + "\\n\\nGỢI Ý THEO TRẬN: gửi ảnh minimap hoặc nhập tình huống để nhận quyết định cụ thể. Các gợi ý này là thủ công, không tự đọc trận hay điều khiển tướng."
+                adviceCard?.visibility = View.VISIBLE
+                root?.let { wm.updateViewLayout(it, params) }
+            }
+            .setNegativeButton("ĐÓNG", null)
+            .create()
+        dialog.setOnShowListener { dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
+        dialog.show()
+        dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
     }
 
     private fun toggle() {
