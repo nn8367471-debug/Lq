@@ -612,7 +612,12 @@ class FloatingMenuService : Service() {
                         } else {
                             "Ưu tiên mục tiêu ít máu chỉ khi đường tiếp cận an toàn và có thể rút lui."
                         }
-                        adviceCard?.text = "$hero • HƯỚNG TỚI ĐỊCH ÍT MÁU NHẤT\n\nThông tin bạn chọn: $lane • $hp\n\nTUYẾN GỢI Ý (MINH HỌA)\n$route\n\n$heroTip\n\n$caution\n\nĐây là lựa chọn thủ công, không phải phát hiện tự động hay đường dẫn GPS trên minimap. Nếu địch đã khuất tầm nhìn, chỉ dùng vị trí cuối cùng làm tham khảo."
+                        val heroSpecific = if (hero == "Bijan") {
+                            "LƯU Ý CHIÊU CUỐI BIJAN: TƯỜNG / ĐỊA HÌNH CÓ THỂ CHẶN ĐƯỜNG. Kiểm tra tuyến có thông thoáng không; nếu bị chắn, đổi sang lối vòng có tầm nhìn hoặc không truy đuổi. Không giả định chiêu cuối xuyên qua tường."
+                        } else {
+                            "LƯU Ý ELSU: Không áp dụng quy tắc chiêu cuối Bijan. Chọn góc bắn có tầm nhìn, đứng sau đồng đội và giữ khoảng cách; đổi vị trí nếu đối phương áp sát."
+                        }
+                        adviceCard?.text = "$hero • HƯỚNG TỚI ĐỊCH ÍT MÁU NHẤT\\n\\nThông tin bạn chọn: $lane • $hp\\n\\nTUYẾN GỢI Ý (MINH HỌA)\\n$route\\n\\n$heroTip\\n\\n$heroSpecific\\n\\n$caution\\n\\nĐây là lựa chọn thủ công, không phải phát hiện tự động hay đường dẫn GPS trên minimap. Nếu địch đã khuất tầm nhìn, chỉ dùng vị trí cuối cùng làm tham khảo."
                         adviceCard?.visibility = View.VISIBLE
                         root?.let { wm.updateViewLayout(it, params) }
                     }
