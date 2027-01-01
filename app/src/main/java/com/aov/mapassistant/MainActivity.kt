@@ -447,10 +447,10 @@ class MainActivity : Activity() {
     }
 
     private fun sharePromptToChatGPT() {
-        val prompt = "Bạn là trợ lý chiến thuật Liên Quân. Hãy trả lời bằng tiếng Việt, ngắn gọn và cụ thể. " +
-            "Phân tích tình huống trận đấu tôi mô tả; hỏi lại nếu thiếu dữ kiện. " +
-            "Ưu tiên đề xuất hành động tiếp theo: farm, gank, đẩy trụ, tranh mục tiêu hay rút lui. " +
-            "Không khẳng định vị trí đối thủ nếu chưa có bằng chứng. Hãy bắt đầu bằng: Tôi cần phân tích tình huống nào?"
+        val prompt = "Bạn là trợ lý chiến thuật Liên Quân trong lúc tôi chơi trận. Trả lời tiếng Việt, ngắn gọn, ưu tiên mệnh lệnh dễ làm theo. " +
+            "Khi tôi mô tả tình huống, hãy đánh giá vị trí và số người nhìn thấy, máu/kỹ năng nếu được cung cấp, thế lính, mục tiêu lớn và đường rút. " +
+            "Sau đó chọn MỘT hành động ưu tiên: farm, gank, đẩy trụ, hỗ trợ mục tiêu, giữ vị trí hoặc rút lui; nêu lý do và điều kiện đổi quyết định. " +
+            "Không tự suy ra vị trí địch đã khuất hay dữ liệu tôi chưa cung cấp. Nếu thiếu thông tin quan trọng, hỏi đúng một câu ngắn."
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, prompt)
