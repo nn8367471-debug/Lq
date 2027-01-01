@@ -290,7 +290,7 @@ class FloatingMenuService : Service() {
                 adviceCard?.text = activeSummary + "\n\n" + message
                 adviceCard?.visibility = View.VISIBLE
                 root?.let { wm.updateViewLayout(it, params) }
-                if (label == "TƯỚNG" && nowEnabled) showHeroAssistDialog()
+                if (nowEnabled) openFeature(label)
             }
         }
         val lp = FrameLayout.LayoutParams(actionButtonWidth, dp(50), gravityFlags).apply {
@@ -298,6 +298,150 @@ class FloatingMenuService : Service() {
             topMargin = dp(marginY)
         }
         parent.addView(item, lp)
+    }
+
+    private fun openFeature(label: String) {
+        when (label) {
+            "BẢN ĐỒ" -> showMapPlannerDialog()
+            "MỤC TIÊU" -> showObjectiveChecklistDialog()
+            "GIAO TRANH" -> showFightDecisionDialog()
+            "TƯỚNG" -> showHeroAssistDialog()
+            "TRANG BỊ" -> showItemAdvisorDialog()
+            "ĐỐI THỦ" -> showEnemyNoteDialog()
+        }
+    }
+
+    private fun showMapPlannerDialog() {
+        val routes = arrayOf("GANK ĐƯỜNG TRÊN", "GANK ĐƯỜNG GIỮA", "GANK ĐƯỜNG DƯỚI", "HỖ TRỢ RỪNG", "RÚT LUI / VỀ TRỤ", "TẬP HỢP MỤC TIÊU")
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("LẬP TUYẾN DI CHUYỂN")
+            .setMessage("Chọn mục tiêu di chuyển. Sơ đồ là hướng dẫn chiến thuật, không phải tọa độ minimap trực tiếp.")
+            .setItems(routes) { _, index ->
+                val route = when (index) {
+                    0 -> "Đường trên: đẩy lính vừa đủ → đi cùng lối có đồng đội → kiểm tra minimap trước khi vào sông → chỉ gank khi đối thủ đẩy cao."
+                    1 -> "Đường giữa: dọn lính trước → chọn cánh có đồng đội khống chế → tránh đi qua bụi tối chưa kiểm tra → quay về nếu mất dấu rừng địch."
+                    2 -> "Đường dưới: kiểm tra trạng thái xạ thủ/hỗ trợ → đi cùng đồng đội → tránh vòng sau trụ nếu không rõ vị trí rừng địch."
+                    3 -> "Hỗ trợ rừng: xem bùa và đường gần nhất → ping trước khi di chuyển → không tranh bãi nếu thiếu người hoặc máu thấp."
+                    4 -> "Rút lui: ưu tiên hướng có đồng đội/trụ gần nhất → tránh lối đi qua vùng tối → không quay lại chỉ để nhặt một đợt lính."
+                    else -> "Tập hợp: đẩy lính gần mục tiêu → kiểm tra số người còn sống và lượng máu → đi cùng đội → nếu đối thủ đến trước và có lợi thế, lùi và đổi mục tiêu."
+                }
+                adviceCard?.text = "TUYẾN ĐƯỢC CHỌN\n\n\${routes[index]}\n\n$route\n\nĐối chiếu minimap thật trước khi di chuyển."
+                adviceCard?.visibility = View.VISIBLE
+                root?.let { wm.updateViewLayout(it, params) }
+            }
+            .setNegativeButton("ĐÓNG", null)
+            .create()
+        dialog.setOnShowListener { dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
+        dialog.show()
+        dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+    }
+
+    private fun showObjectiveChecklistDialog() {
+        val items = arrayOf(
+            "Đường gần mục tiêu đã đẩy lính",
+            "Đồng đội chủ lực còn sống và đủ máu",
+            "Đã kiểm tra vị trí đối thủ trên minimap",
+            "Có người kiểm tra lối vào, không đi vào bụi tối",
+            "Có phương án rút nếu đối thủ đến trước"
+        )
+        val checks = items.map { label ->
+            android.widget.CheckBox(this).apply {
+                text = label
+                textSize = 13f
+                setTextColor(Color.WHITE)
+                setPadding(dp(8), dp(7), dp(8), dp(7))
+            }
+        }
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+            checks.forEach { addView(it) }
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("KIỂM TRA TRƯỚC MỤC TIÊU")
+            .setView(container)
+            .setPositiveButton("ĐÁNH GIÁ", null)
+            .setNegativeButton("ĐÓNG", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val done = checks.count { it.isChecked }
+                val missing = items.filterIndexed { index, _ -> !checks[index].isChecked }
+                val result = when {
+                    done == items.size -> "ĐỦ ĐIỀU KIỆN CƠ BẢN: có thể cân nhắc mục tiêu sau khi kiểm tra lại minimap."
+                    done >= 3 -> "CÒN THIẾU \${items.size - done} ĐIỀU KIỆN. Chỉ tiếp tục nếu đội có lợi thế rõ."
+                    else -> "CHƯA AN TOÀN: ưu tiên đẩy lính, tập hợp và lấy thêm thông tin."
+                }
+                adviceCard?.text = "ĐÁNH GIÁ MỤC TIÊU: $done/\${items.size}\n\n$result\n\nCẦN BỔ SUNG:\n" +
+                    if (missing.isEmpty()) "Không còn mục nào trong checklist." else missing.joinToString("\n") { "• $it" }
+                adviceCard?.visibility = View.VISIBLE
+                dialog.dismiss()
+                root?.let { wm.updateViewLayout(it, params) }
+            }
+        }
+        dialog.show()
+        dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+    }
+
+    private fun showFightDecisionDialog() {
+        val allyOptions = arrayOf("Đội mình đông hơn", "Hai bên ngang người", "Đội mình thiếu người")
+        val healthOptions = arrayOf("Máu và chiêu còn tốt", "Máu/chiêu ở mức trung bình", "Máu thấp hoặc thiếu chiêu quan trọng")
+        val enemyOptions = arrayOf("Đã thấy phần lớn đối thủ", "Chỉ thấy một vài đối thủ", "Nhiều đối thủ đang mất dấu")
+        var allies = 1
+        var health = 0
+        var vision = 1
+        fun showResult() {
+            val decision = when {
+                allies == 2 || health == 2 || vision == 2 -> "RÚT / TRÁNH MỞ GIAO TRANH. Lùi về phía đồng đội và vùng có tầm nhìn."
+                allies == 0 && health == 0 && vision == 0 -> "CÓ THỂ CHỦ ĐỘNG TẠO ÁP LỰC. Ping trước, chọn mục tiêu lộ vị trí và giữ đường rút."
+                else -> "CHỜ THÊM THÔNG TIN. Giữ vị trí, không lao sâu; chỉ phản công khi đối thủ dùng kỹ năng quan trọng hoặc tách đội."
+            }
+            adviceCard?.text = "ĐÁNH GIÁ GIAO TRANH\n\nQuân số: \${allyOptions[allies]}\nTrạng thái: \${healthOptions[health]}\nTầm nhìn: \${enemyOptions[vision]}\n\n$decision\n\nĐánh giá dựa trên thông tin bạn chọn, không đọc dữ liệu trận tự động."
+            adviceCard?.visibility = View.VISIBLE
+            root?.let { wm.updateViewLayout(it, params) }
+        }
+        fun choose(index: Int, title: String, options: Array<String>, onChosen: (Int) -> Unit) {
+            val dialog = AlertDialog.Builder(this)
+                .setTitle(title)
+                .setSingleChoiceItems(options, -1) { d, which ->
+                    onChosen(which)
+                    d.dismiss()
+                    when (index) {
+                        0 -> choose(1, "TRẠNG THÁI MÁU / KỸ NĂNG", healthOptions) { health = it }
+                        1 -> choose(2, "TẦM NHÌN ĐỐI THỦ", enemyOptions) { vision = it; showResult() }
+                    }
+                }
+                .setNegativeButton("HỦY", null)
+                .create()
+            dialog.setOnShowListener { dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
+            dialog.show()
+            dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+        }
+        choose(0, "SO SÁNH QUÂN SỐ", allyOptions) { allies = it }
+    }
+
+    private fun showItemAdvisorDialog() {
+        val threats = arrayOf("Đội địch hồi phục mạnh", "Đội địch nhiều sát thương phép", "Đội địch nhiều sát thương vật lý", "Đội địch nhiều tướng chống chịu", "Đội địch nhiều khống chế")
+        val tips = arrayOf(
+            "Trao đổi với đồng đội để bố trí hiệu ứng giảm hồi phục phù hợp; tránh để nhiều người mua trùng không cần thiết.",
+            "Cân nhắc kháng phép theo vai trò và nguồn sát thương phép thực tế; đừng bỏ qua vị trí đứng và né kỹ năng.",
+            "Cân nhắc giáp hoặc hiệu ứng chống chịu phù hợp; kiểm tra ai đang gây sát thương chính trước khi chọn.",
+            "Cân nhắc xuyên giáp/xuyên kháng theo loại sát thương đội bạn; phối hợp dồn sát thương thay vì đánh rời rạc.",
+            "Ưu tiên vị trí an toàn và phương án chống khống chế phù hợp; không chỉ đổi trang bị mà bỏ qua cách vào giao tranh."
+        )
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("PHÂN TÍCH ĐỘI HÌNH ĐỊCH")
+            .setItems(threats) { _, index ->
+                adviceCard?.text = "ĐỐI SÁCH TRANG BỊ\n\n\${threats[index]}\n\n\${tips[index]}\n\nĐây là nguyên tắc chọn đồ; hãy đối chiếu bộ trang bị và phiên bản hiện tại trong game."
+                adviceCard?.visibility = View.VISIBLE
+                root?.let { wm.updateViewLayout(it, params) }
+            }
+            .setNegativeButton("ĐÓNG", null)
+            .create()
+        dialog.setOnShowListener { dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) }
+        dialog.show()
+        dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
     }
 
     private fun showHeroAssistDialog() {
