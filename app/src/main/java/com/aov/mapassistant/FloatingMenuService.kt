@@ -520,14 +520,18 @@ class FloatingMenuService : Service() {
                 var selectedSituation = situations.first()
                 val situationDialog = AlertDialog.Builder(this)
                     .setTitle(heroes[heroIndex] + " • BẠN ĐANG GẶP TÌNH HUỐNG NÀO?")
-                    .setItems(situations) { _, situationIndex ->
-                        selectedSituation = situations[situationIndex]
-                        adviceCard?.text = heroes[heroIndex].uppercase() + "\n" +
-                            situations[situationIndex] + "\n\n" +
-                            advice[heroIndex][situationIndex] +
-                            "\n\nĐây là gợi ý thủ công. Hãy đối chiếu minimap, máu và vị trí đồng đội trước khi làm theo."
-                        adviceCard?.visibility = View.VISIBLE
-                        root?.let { wm.updateViewLayout(it, params) }
+                    .setItems(situations + if (heroIndex == 5 || heroIndex == 6) arrayOf("ĐƯỜNG ĐI / ĐẢO ĐƯỜNG") else emptyArray()) { _, situationIndex ->
+                        if (situationIndex == situations.size && (heroIndex == 5 || heroIndex == 6)) {
+                            showHeroRouteDialog(heroes[heroIndex])
+                        } else {
+                            selectedSituation = situations[situationIndex]
+                            adviceCard?.text = heroes[heroIndex].uppercase() + "\n" +
+                                situations[situationIndex] + "\n\n" +
+                                advice[heroIndex][situationIndex] +
+                                "\n\nĐây là gợi ý thủ công. Hãy đối chiếu minimap, máu và vị trí đồng đội trước khi làm theo."
+                            adviceCard?.visibility = View.VISIBLE
+                            root?.let { wm.updateViewLayout(it, params) }
+                        }
                     }
                     .setNegativeButton("QUAY LẠI", null)
                     .setNeutralButton("HỎI CHATGPT", null)
@@ -540,6 +544,35 @@ class FloatingMenuService : Service() {
                 }
                 situationDialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
                 situationDialog.show()
+            }
+            .setNegativeButton("ĐÓNG", null)
+            .create()
+        dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+        dialog.show()
+    }
+
+    private fun showHeroRouteDialog(hero: String) {
+        val routes = if (hero == "Bijan") {
+            arrayOf("ĐI ĐƯỜNG TÀ / ĐẢO GIỮA", "CHIÊU CUỐI HỖ TRỢ TOÀN BẢN ĐỒ", "RÚT LUI SAU GIAO TRANH")
+        } else {
+            arrayOf("ĐƯỜNG RỒNG / GIỮ VỊ TRÍ", "ĐẢO RA GIỮA CÙNG HỖ TRỢ", "ĐỔI VỊ TRÍ SAU KHI LỘ DIỆN")
+        }
+        val descriptions = if (hero == "Bijan") arrayOf(
+            "SƠ ĐỒ TUYẾN (MINH HỌA)\nĐƯỜNG TÀ → MÉP SÔNG CÓ TẦM NHÌN → LỐI VÀO GIỮA → PHỐI HỢP GANK → QUAY LẠI ĐƯỜNG TÀ.\n\nĐẩy lính trước khi rời đường. Đi cùng tầm nhìn/đồng đội; nếu mất dấu rừng địch thì bỏ đoạn qua sông.",
+            "SƠ ĐỒ TUYẾN (MINH HỌA)\nVỊ TRÍ HIỆN TẠI → KIỂM TRA ĐƯỜNG ĐỒNG MINH → CHỌN ĐIỂM ĐẾN AN TOÀN → BÁO HIỆU → DÙNG CHIÊU CUỐI → ĐỒNG ĐỘI TIẾP ỨNG.\n\nChỉ chọn điểm đáp đã nhìn thấy hoặc đồng đội xác nhận. Không lao vào vùng tối hay điểm có nhiều khống chế.",
+            "SƠ ĐỒ TUYẾN (MINH HỌA)\nĐIỂM GIAO TRANH → LỐI RÚT VỀ ĐỒNG ĐỘI → TRỤ / KHU VỰC AN TOÀN.\n\nSau khi mở giao tranh, đánh giá máu và quân số. Nếu đồng đội chưa theo kịp, lùi về tuyến trước thay vì tiếp tục đuổi."
+        ) else arrayOf(
+            "SƠ ĐỒ TUYẾN (MINH HỌA)\nĐƯỜNG RỒNG → BỤI / MÉP SÔNG ĐÃ ĐƯỢC KIỂM TRA → GIỮ SAU TUYẾN TRƯỚC → BẢO VỆ TRỤ.\n\nƯu tiên ăn lính và giữ khoảng cách. Không tự đi vào sông khi hỗ trợ chưa đi cùng.",
+            "SƠ ĐỒ TUYẾN (MINH HỌA)\nDỌN LÍNH ĐƯỜNG RỒNG → ĐI CÙNG HỖ TRỢ QUA LỐI CÓ TẦM NHÌN → MÉP GIỮA → CẤU RỈA / HỖ TRỢ → QUAY VỀ ĐƯỜNG RỒNG.\n\nChỉ đảo đường khi đợt lính đã xử lý và biết vị trí sát thủ đối phương.",
+            "SƠ ĐỒ TUYẾN (MINH HỌA)\nVỊ TRÍ BẮN → ĐỔI SANG GÓC BÊN CẠNH CÓ ĐỒNG ĐỘI → GIỮ KHOẢNG CÁCH → LÙI VỀ TRỤ KHI BỊ ÁP SÁT.\n\nKhông đứng yên ở một bụi sau khi đã lộ vị trí. Bẫy chỉ hỗ trợ kiểm soát lối đi, không thay thế tầm nhìn."
+        )
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(hero + " • CHỌN TUYẾN DI CHUYỂN")
+            .setItems(routes) { _, index ->
+                adviceCard?.text = hero + "\n" + routes[index] + "\n\n" + descriptions[index] +
+                    "\n\nĐây là sơ đồ chiến thuật khái quát, không phải minimap trực tiếp. Hãy đối chiếu bản đồ trận hiện tại."
+                adviceCard?.visibility = View.VISIBLE
+                root?.let { wm.updateViewLayout(it, params) }
             }
             .setNegativeButton("ĐÓNG", null)
             .create()
