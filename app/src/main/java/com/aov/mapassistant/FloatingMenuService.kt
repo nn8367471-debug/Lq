@@ -441,13 +441,18 @@ class FloatingMenuService : Service() {
                 ageMinutes < 1440L -> "${ageMinutes / 60L} giờ trước"
                 else -> "${ageMinutes / 1440L} ngày trước"
             }
-            "${index + 1}. [$age] $note"
+            val reliability = when {
+                ageMinutes < 1L -> "MỚI • vẫn cần xác nhận trên minimap"
+                ageMinutes < 3L -> "ĐANG CŨ DẦN • kiểm tra lại"
+                else -> "ĐÃ CŨ • không xem là vị trí hiện tại"
+            }
+            "${index + 1}. [$age] $note\n   $reliability"
         }
         adviceCard?.text = if (entries.isEmpty()) {
             "SỔ ĐỐI THỦ\n\nChưa có ghi chú."
         } else {
             "SỔ ĐỐI THỦ • 10 LẦN GẦN NHẤT\n\n" + entries.joinToString("\n\n") +
-                "\n\nVị trí chỉ là lần cuối bạn tự ghi nhận, không phải vị trí hiện tại."
+                "\n\nĐỘ TIN CẬY GIẢM THEO THỜI GIAN: ghi chú dưới 1 phút vẫn cần xác nhận; từ 3 phút trở lên chỉ dùng làm lịch sử tham khảo. Đối thủ có thể đã di chuyển."
         }
         adviceCard?.visibility = View.VISIBLE
     }
