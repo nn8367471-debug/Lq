@@ -117,6 +117,25 @@ class MainActivity : Activity() {
         output.setPadding(dp(14), dp(14), dp(14), dp(14))
         page.addView(output, margin(top = 14))
 
+        page.addView(text("HERO SELECTOR", 11f, muted, true).apply {
+            setPadding(dp(2), dp(18), 0, dp(8))
+        })
+        page.addView(text("CHỌN TƯỚNG ĐỂ XEM HƯỚNG DẪN", 14f, Color.WHITE, true).apply {
+            setPadding(dp(2), 0, 0, dp(10))
+        })
+        val heroRow1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        heroRow1.addView(heroButton("FLORENTINO", "ĐƯỜNG TRÊN", "Giữ nhịp nhặt hoa, canh hướng lướt theo vị trí hoa. Đừng tung chiêu cuối khi chưa có góc tiếp cận; sau khi lao vào phải xác định đường rút."), weight())
+        heroRow1.addView(heroButton("ZUKA", "ĐƯỜNG TRÊN", "Dùng kỹ năng áp sát để trao đổi nhanh rồi rút. Sau khi có lợi thế, kiểm tra rừng đối thủ trước khi đẩy cao; đừng đuổi mục tiêu vào vùng tối."), weight())
+        page.addView(heroRow1)
+        val heroRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        heroRow2.addView(heroButton("VERES", "ĐƯỜNG TRÊN", "Canh nội tại và giữ khoảng cách để nối chuỗi kỹ năng. Ưu tiên góc tung xích dễ trúng; nếu hụt khống chế thì lùi chờ hồi chiêu."), weight())
+        heroRow2.addView(heroButton("BUTTERFLY", "ĐI RỪNG", "Theo dõi đường lính và trạng thái mục tiêu trước khi gank. Chọn giao tranh có thể kết liễu hoặc hỗ trợ hạ gục để tận dụng làm mới chiêu; tránh mở combat khi đồng đội chưa tới."), weight())
+        page.addView(heroRow2.apply { setPadding(0, dp(8), 0, 0) })
+        val heroRow3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        heroRow3.addView(heroButton("BIJAN", "ĐƯỜNG TRÊN", "Dùng chiêu cuối để tạo áp lực di chuyển và phối hợp với đồng đội. Chốt hướng đi trước khi khởi hành; báo tín hiệu để đồng đội chuẩn bị theo nhịp."), weight())
+        heroRow3.addView(View(this), weight())
+        page.addView(heroRow3.apply { setPadding(0, dp(8), 0, 0) })
+
         page.addView(text("BẢN ĐỒ MINH HỌA • CHƯA NHẬN DIỆN MINIMAP TRỰC TIẾP", 9f, muted).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(14), 0, 0)
@@ -166,6 +185,18 @@ class MainActivity : Activity() {
             if (selected) Color.rgb(18, 65, 112) else Color.rgb(12, 21, 39), 10
         )
         setPadding(0, dp(12), 0, dp(12))
+    }
+
+    private fun heroButton(name: String, role: String, guide: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = gradient(Color.rgb(22, 39, 67), Color.rgb(13, 23, 43), 14)
+        setPadding(dp(11), dp(12), dp(9), dp(12))
+        addView(text(name, 11f, Color.WHITE, true))
+        addView(text(role, 9f, cyan, true).apply { setPadding(0, dp(4), 0, dp(6)) })
+        addView(text("XEM HƯỚNG DẪN  ↗", 9f, cyan, true))
+        setOnClickListener {
+            output.text = "▸  $name  /  $role\\n\\n$guide\\n\\nGợi ý luyện tập thủ công; không tự điều khiển nhân vật."
+        }
     }
 
     private fun module(symbol: String, title: String, message: String) = LinearLayout(this).apply {
