@@ -54,10 +54,10 @@ class FloatingMenuService : Service() {
         hud.addView(View(this).apply {
             background = panelBackground()
             visibility = View.GONE
-        }, FrameLayout.LayoutParams(dp(280), dp(620), Gravity.TOP or Gravity.START))
+        }, FrameLayout.LayoutParams(dp(350), dp(650), Gravity.TOP or Gravity.START))
 
         val header = TextView(this).apply {
-            text = "AOV  •  TACTICAL HUD"
+            text = "AOV MAP ASSISTANT"
             textSize = 13f
             typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
             gravity = Gravity.CENTER
@@ -69,12 +69,57 @@ class FloatingMenuService : Service() {
             leftMargin = dp(8); topMargin = dp(8)
         })
 
-        addAction(hud, "⌖", "BẢN ĐỒ", "BẢN ĐỒ & HƯỚNG DI CHUYỂN\nGANK TRÊN: bãi rừng gần đường trên → kiểm tra bụi sông → tiếp cận cùng đồng đội.\nGANK GIỮA: bãi rừng gần nhất → mép sông → kiểm tra bụi → phối hợp hai phía.\nGANK DƯỚI: bãi rừng gần đường dưới → kiểm tra bụi sông → vòng theo phía đồng đội.\nĐÁNH MỤC TIÊU: đẩy lính → tập hợp → kiểm tra lối vào → chiếm vị trí an toàn.\nRÚT LUI: đi về phía đồng đội/trụ gần nhất, tránh bụi chưa kiểm tra.\nĐây là lộ trình gợi ý; hãy đối chiếu minimap thực tế.", Gravity.TOP or Gravity.START, 14, 56)
-        addAction(hud, "◈", "MỤC TIÊU", "TRƯỚC KHI ĂN MỤC TIÊU\n1. Đẩy lính ở ít nhất một đường gần đó.\n2. Kiểm tra số đồng đội còn sống và máu hiện tại.\n3. Cắm mắt/kiểm tra lối vào, không đứng tụm trong vùng kỹ năng.\n4. Nếu thiếu người hoặc đối thủ đến trước, lùi và đổi mục tiêu.", Gravity.TOP or Gravity.END, 14, 56)
-        addAction(hud, "⚔", "GIAO TRANH", "QUYẾT ĐỊNH GIAO TRANH\nMỞ: đồng đội gần, chủ lực đối thủ lộ vị trí, bạn còn chiêu quan trọng.\nĐỢI: thiếu người, thiếu chiêu hoặc lính chưa đẩy.\nRÚT: mất lợi thế máu/người hoặc không còn đường thoát.\nSau khi thắng, ưu tiên trụ/mục tiêu thay vì đuổi sâu.", Gravity.TOP or Gravity.START, 14, 138)
-        addAction(hud, "♜", "TƯỚNG", "HƯỚNG DẪN TƯỚNG\nFlorentino: giữ nhịp nhặt hoa, chọn hướng lướt và chuẩn bị đường rút.\nZuka: trao đổi nhanh rồi rút, coi chừng rừng đối thủ.\nVeres: giữ khoảng cách, canh nội tại; hụt khống chế thì lùi.\nButterfly/Aoi: chọn góc gank, đừng lao sâu khi đồng đội chưa theo.\nMở ứng dụng chính để xem ghi chú chi tiết từng tướng.", Gravity.TOP or Gravity.END, 14, 138)
-        addAction(hud, "🛡", "TRANG BỊ", "CHỌN TRANG BỊ THEO TÌNH HUỐNG\n• Đối thủ hồi phục mạnh: cân nhắc trang bị giảm hồi phục.\n• Nhiều sát thương phép: ưu tiên kháng phép phù hợp vai trò.\n• Nhiều sát thương vật lý: cân nhắc giáp và hiệu ứng chống chịu.\n• Đang dẫn trước: giữ lợi thế, không mua đồ chỉ vì thấy đối thủ lên.\nKiểm tra chỉ số và phiên bản hiện tại trong game trước khi mua.", Gravity.TOP or Gravity.START, 14, 220)
-        addAction(hud, "◎", "ĐỐI THỦ", "SỔ THEO DÕI ĐỐI THỦ (NHẬP THỦ CÔNG)\nGhi nhớ: tướng nào vừa lộ diện, xuất hiện ở đâu, và lần cuối bạn nhìn thấy.\nNếu đối thủ biến mất khỏi bản đồ, ping cảnh báo đường gần nhất và chơi lùi.\nỨng dụng không tự nhận diện hay theo dõi người chơi trong trận.", Gravity.TOP or Gravity.END, 14, 220)
+        val avatarPanel = FrameLayout(this).apply {
+            background = GradientDrawable().apply {
+                setColor(Color.argb(235, 9, 25, 52))
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.rgb(103, 90, 255))
+            }
+        }
+        hud.addView(avatarPanel, FrameLayout.LayoutParams(dp(96), dp(390), Gravity.TOP or Gravity.START).apply {
+            leftMargin = dp(8); topMargin = dp(58)
+        })
+        val avatar = TextView(this).apply {
+            text = "♛\nAOV"
+            textSize = 22f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                colors = intArrayOf(Color.rgb(92, 65, 220), Color.rgb(5, 180, 255))
+                setStroke(dp(2), Color.rgb(166, 236, 255))
+            }
+            elevation = dp(8).toFloat()
+        }
+        avatarPanel.addView(avatar, FrameLayout.LayoutParams(dp(76), dp(76), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(18) })
+        val brand = TextView(this).apply {
+            text = "ARENA\nOF VALOR"
+            textSize = 10f
+            typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(255, 211, 112))
+        }
+        avatarPanel.addView(brand, FrameLayout.LayoutParams(dp(90), dp(42), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(100) })
+        val sideLabels = listOf("⌂  TRANG CHỦ", "▥  NHẬT KÝ", "⚙  CÀI ĐẶT", "ⓘ  THÔNG TIN")
+        sideLabels.forEachIndexed { index, label ->
+            val side = TextView(this).apply {
+                text = label
+                textSize = 9f
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                setTextColor(if (index == 0) Color.WHITE else Color.rgb(170, 205, 230))
+                background = if (index == 0) actionBackground() else null
+            }
+            avatarPanel.addView(side, FrameLayout.LayoutParams(dp(90), dp(46), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(164 + index * 52) })
+        }
+
+        addAction(hud, "⌖", "BẢN ĐỒ", "BẢN ĐỒ & HƯỚNG DI CHUYỂN\nGANK TRÊN: bãi rừng gần đường trên → kiểm tra bụi sông → tiếp cận cùng đồng đội.\nGANK GIỮA: bãi rừng gần nhất → mép sông → kiểm tra bụi → phối hợp hai phía.\nGANK DƯỚI: bãi rừng gần đường dưới → kiểm tra bụi sông → vòng theo phía đồng đội.\nĐÁNH MỤC TIÊU: đẩy lính → tập hợp → kiểm tra lối vào → chiếm vị trí an toàn.\nRÚT LUI: đi về phía đồng đội/trụ gần nhất, tránh bụi chưa kiểm tra.\nĐây là lộ trình gợi ý; hãy đối chiếu minimap thực tế.", Gravity.TOP or Gravity.START, 112, 64)
+        addAction(hud, "◈", "MỤC TIÊU", "TRƯỚC KHI ĂN MỤC TIÊU\n1. Đẩy lính ở ít nhất một đường gần đó.\n2. Kiểm tra số đồng đội còn sống và máu hiện tại.\n3. Cắm mắt/kiểm tra lối vào, không đứng tụm trong vùng kỹ năng.\n4. Nếu thiếu người hoặc đối thủ đến trước, lùi và đổi mục tiêu.", Gravity.TOP or Gravity.END, 14, 64)
+        addAction(hud, "⚔", "GIAO TRANH", "QUYẾT ĐỊNH GIAO TRANH\nMỞ: đồng đội gần, chủ lực đối thủ lộ vị trí, bạn còn chiêu quan trọng.\nĐỢI: thiếu người, thiếu chiêu hoặc lính chưa đẩy.\nRÚT: mất lợi thế máu/người hoặc không còn đường thoát.\nSau khi thắng, ưu tiên trụ/mục tiêu thay vì đuổi sâu.", Gravity.TOP or Gravity.START, 112, 152)
+        addAction(hud, "♜", "TƯỚNG", "HƯỚNG DẪN TƯỚNG\nFlorentino: giữ nhịp nhặt hoa, chọn hướng lướt và chuẩn bị đường rút.\nZuka: trao đổi nhanh rồi rút, coi chừng rừng đối thủ.\nVeres: giữ khoảng cách, canh nội tại; hụt khống chế thì lùi.\nButterfly/Aoi: chọn góc gank, đừng lao sâu khi đồng đội chưa theo.\nMở ứng dụng chính để xem ghi chú chi tiết từng tướng.", Gravity.TOP or Gravity.END, 14, 152)
+        addAction(hud, "🛡", "TRANG BỊ", "CHỌN TRANG BỊ THEO TÌNH HUỐNG\n• Đối thủ hồi phục mạnh: cân nhắc trang bị giảm hồi phục.\n• Nhiều sát thương phép: ưu tiên kháng phép phù hợp vai trò.\n• Nhiều sát thương vật lý: cân nhắc giáp và hiệu ứng chống chịu.\n• Đang dẫn trước: giữ lợi thế, không mua đồ chỉ vì thấy đối thủ lên.\nKiểm tra chỉ số và phiên bản hiện tại trong game trước khi mua.", Gravity.TOP or Gravity.START, 112, 240)
+        addAction(hud, "◎", "ĐỐI THỦ", "SỔ THEO DÕI ĐỐI THỦ (NHẬP THỦ CÔNG)\nGhi nhớ: tướng nào vừa lộ diện, xuất hiện ở đâu, và lần cuối bạn nhìn thấy.\nNếu đối thủ biến mất khỏi bản đồ, ping cảnh báo đường gần nhất và chơi lùi.\nỨng dụng không tự nhận diện hay theo dõi người chơi trong trận.", Gravity.TOP or Gravity.END, 14, 240)
 
         val enemyNoteButton = TextView(this).apply {
             text = "◎  GHI NHỚ ĐỊCH"
@@ -189,7 +234,7 @@ class FloatingMenuService : Service() {
                 }
             }
         }
-        val lp = FrameLayout.LayoutParams(dp(120), dp(68), gravityFlags).apply {
+        val lp = FrameLayout.LayoutParams(dp(120), dp(78), gravityFlags).apply {
             if (gravityFlags and Gravity.END == Gravity.END) rightMargin = marginX else leftMargin = marginX
             topMargin = marginY
         }
