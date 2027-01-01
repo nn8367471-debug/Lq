@@ -2,8 +2,9 @@ package com.aov.mapassistant
 
 import android.app.Service
 import android.content.Intent
-import android.graphics.PixelFormat
 import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.IBinder
 import android.view.Gravity
@@ -11,16 +12,16 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
-import android.widget.LinearLayout
+import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
 import kotlin.math.abs
 
 class FloatingMenuService : Service() {
     private lateinit var wm: WindowManager
-    private var root: LinearLayout? = null
-    private var expanded = false
+    private var root: FrameLayout? = null
     private lateinit var params: WindowManager.LayoutParams
+    private var expanded = false
     private var touchSlop = 8
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -30,81 +31,85 @@ class FloatingMenuService : Service() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         touchSlop = ViewConfiguration.get(this).scaledTouchSlop
         params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            dp(64), dp(64),
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.TOP or Gravity.START; x = dp(18); y = dp(170) }
 
-        val shell = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.START
-            setPadding(dp(5), dp(5), dp(5), dp(5))
-            background = shape(Color.rgb(7, 17, 36), 20)
+        val hud = FrameLayout(this).apply {
+            clipChildren = false
+            clipToPadding = false
         }
 
-        val handle = TextView(this).apply {
+        val panel = View(this).apply {
+            background = panelBackground()
+            visibility = View.GONE
+        }
+        hud.addView(panel, FrameLayout.LayoutParams(dp(224), dp(218), Gravity.TOP or Gravity.START))
+
+        addOrbitalAction(hud, "⌖", "ĐƯỜNG", "Ưu tiên đường có tầm nhìn. Khi mất dấu đối thủ, đừng đi sâu một mình.",
+            Gravity.TOP or Gravity.START, dp(5), dp(5))
+        addOrbitalAction(hud, "◈", "MỤC TIÊU", "Trước mục tiêu lớn: kiểm tra người còn sống, vị trí đồng đội và tầm nhìn.",
+            Gravity.TOP or Gravity.END, dp(5), dp(5))
+        addOrbitalAction(hud, "⚔", "GIAO TRANH", "Chờ đồng đội gần đó, để ý khống chế và luôn có đường rút.",
+            Gravity.TOP or Gravity.START, dp(5), dp(91))
+        addOrbitalAction(hud, "♜", "TƯỚNG", "Xem ghi chú combo, vai trò và cách khắc chế của tướng đang dùng.",
+            Gravity.TOP or Gravity.END, dp(5), dp(91))
+
+        val orb = TextView(this).apply {
             text = "AOV"
             textSize = 14f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            background = circle(Color.rgb(15, 112, 177))
-            elevation = dp(5).toFloat()
-            contentDescription = "Mở hoặc thu gọn menu chiến thuật AOV"
+            background = orbBackground()
+            elevation = dp(9).toFloat()
+            contentDescription = "Mở hoặc thu gọn HUD chiến thuật"
             setOnTouchListener(dragListener())
         }
-        shell.addView(handle, LinearLayout.LayoutParams(dp(58), dp(58)))
-
-        val menu = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
-            setPadding(0, dp(7), 0, 0)
-        }
-        menu.addView(action("⌖", "ĐƯỜNG ĐI", "Ưu tiên đường có tầm nhìn. Nếu mất dấu đối thủ, tránh đi sâu một mình."))
-        menu.addView(action("◈", "MỤC TIÊU", "Trước khi ăn mục tiêu: kiểm tra số người còn sống, vị trí đồng đội và tầm nhìn khu vực."))
-        menu.addView(action("⚔", "GIAO TRANH", "Chờ đồng đội ở gần, để ý kỹ năng khống chế và lối rút trước khi lao vào."))
-        menu.addView(action("♜", "TƯỚNG", "Chọn tướng đang dùng để xem ghi chú combo, vai trò và cách khắc chế."))
-        menu.addView(action("×", "TẮT MENU NỔI", ""))
-        shell.addView(menu)
-        root = shell
-        wm.addView(shell, params)
-
-        // Store the menu as the second child; taps are handled by the drag listener.
+        hud.addView(orb, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+        root = hud
+        wm.addView(hud, params)
         return START_NOT_STICKY
     }
 
-    private fun toggle() {
-        val shell = root ?: return
-        val menu = shell.getChildAt(1) ?: return
-        expanded = !expanded
-        menu.visibility = if (expanded) View.VISIBLE else View.GONE
-        (shell.getChildAt(0) as? TextView)?.text = if (expanded) "×" else "AOV"
-        params.width = WindowManager.LayoutParams.WRAP_CONTENT
-        params.height = WindowManager.LayoutParams.WRAP_CONTENT
-        wm.updateViewLayout(shell, params)
-    }
-
-    private fun action(icon: String, label: String, message: String): TextView =
-        TextView(this).apply {
-            text = "$icon   $label"
-            textSize = 11f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+    private fun addOrbitalAction(
+        parent: FrameLayout, icon: String, label: String, message: String,
+        gravity: Int, marginX: Int, marginY: Int
+    ) {
+        val item = TextView(this).apply {
+            text = "$icon\n$label"
+            textSize = 10f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(13), dp(12), dp(13), dp(12))
-            background = shape(Color.rgb(19, 34, 59), 12)
-            val lp = LinearLayout.LayoutParams(dp(190), -2).apply { topMargin = dp(5) }
-            layoutParams = lp
+            setPadding(dp(3), dp(3), dp(3), dp(3))
+            background = actionBackground()
+            elevation = dp(5).toFloat()
+            contentDescription = label
             setOnClickListener {
-                if (label.startsWith("TẮT")) {
-                    stopSelf()
-                } else {
-                    Toast.makeText(this@FloatingMenuService, message, Toast.LENGTH_LONG).show()
-                }
+                Toast.makeText(this@FloatingMenuService, message, Toast.LENGTH_LONG).show()
             }
         }
+        val lp = FrameLayout.LayoutParams(dp(82), dp(82), gravity).apply {
+            if (gravity and Gravity.END == Gravity.END) rightMargin = marginX else leftMargin = marginX
+            topMargin = marginY
+        }
+        parent.addView(item, lp)
+    }
+
+    private fun toggle() {
+        val view = root ?: return
+        expanded = !expanded
+        val panel = view.getChildAt(0)
+        for (i in 1..4) view.getChildAt(i).visibility = if (expanded) View.VISIBLE else View.GONE
+        panel.visibility = if (expanded) View.VISIBLE else View.GONE
+        (view.getChildAt(5) as? TextView)?.text = if (expanded) "×" else "AOV"
+        params.width = dp(if (expanded) 224 else 64)
+        params.height = dp(if (expanded) 218 else 64)
+        wm.updateViewLayout(view, params)
+    }
 
     private fun dragListener() = object : View.OnTouchListener {
         private var startX = 0
@@ -128,8 +133,8 @@ class FloatingMenuService : Service() {
                     val dy = (e.rawY - downY).toInt()
                     if (abs(dx) > touchSlop || abs(dy) > touchSlop) moved = true
                     if (moved) {
-                        params.x = startX + dx
-                        params.y = startY + dy
+                        params.x = (startX + dx).coerceAtLeast(0)
+                        params.y = (startY + dy).coerceAtLeast(0)
                         root?.let { wm.updateViewLayout(it, params) }
                     }
                     return true
@@ -147,22 +152,30 @@ class FloatingMenuService : Service() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    private fun circle(color: Int) = GradientDrawable().apply {
+    private fun orbBackground() = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
-        setColor(color)
-        setStroke(dp(2), Color.rgb(75, 205, 255))
+        colors = intArrayOf(Color.rgb(0, 195, 255), Color.rgb(18, 65, 190), Color.rgb(9, 20, 58))
+        gradientType = GradientDrawable.RADIAL_GRADIENT
+        gradientRadius = dp(75).toFloat()
+        setStroke(dp(2), Color.rgb(105, 229, 255))
     }
 
-    private fun shape(color: Int, radius: Int) = GradientDrawable().apply {
-        setColor(color)
-        cornerRadius = dp(radius).toFloat()
-        setStroke(dp(1), Color.rgb(48, 151, 220))
+    private fun actionBackground() = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        colors = intArrayOf(Color.rgb(28, 63, 105), Color.rgb(8, 17, 37))
+        gradientType = GradientDrawable.LINEAR_GRADIENT
+        orientation = GradientDrawable.Orientation.TL_BR
+        setStroke(dp(1), Color.rgb(49, 184, 255))
+    }
+
+    private fun panelBackground() = GradientDrawable().apply {
+        setColor(Color.argb(218, 5, 12, 29))
+        cornerRadius = dp(28).toFloat()
+        setStroke(dp(1), Color.argb(190, 45, 173, 245))
     }
 
     override fun onDestroy() {
-        root?.let {
-            try { wm.removeView(it) } catch (_: Exception) { }
-        }
+        root?.let { try { wm.removeView(it) } catch (_: Exception) { } }
         root = null
         super.onDestroy()
     }
