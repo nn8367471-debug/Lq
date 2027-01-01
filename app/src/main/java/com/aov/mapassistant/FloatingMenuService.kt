@@ -34,7 +34,7 @@ class FloatingMenuService : Service() {
     private var expandedMenuWidth = 0
     private var menuContentWidth = 0
     private var actionButtonWidth = 0
-    private var selectedAction: TextView? = null
+    private val enabledActions = linkedSetOf<String>()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -46,7 +46,6 @@ class FloatingMenuService : Service() {
             dp(64), dp(64),
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.TOP or Gravity.START; x = dp(18); y = dp(170) }
@@ -226,14 +225,30 @@ class FloatingMenuService : Service() {
             contentDescription = label
             isClickable = true
             isFocusable = false
+            val prefs = getSharedPreferences("aov_hud_features", MODE_PRIVATE)
+            val isEnabled = prefs.getBoolean(label, false)
+            if (isEnabled) {
+                enabledActions.add(label)
+                text = "✓  $label  •  ON"
+                background = selectedActionBackground()
+            }
             setOnClickListener {
-                selectedAction?.background = actionBackground()
-                selectedAction = it as? TextView
-                selectedAction?.background = selectedActionBackground()
-                adviceCard?.text = "$label\n\n$message"
+                val nowEnabled = if (enabledActions.contains(label)) {
+                    enabledActions.remove(label)
+                    false
+                } else {
+                    enabledActions.add(label)
+                    true
+                }
+                prefs.edit().putBoolean(label, nowEnabled).apply()
+                text = if (nowEnabled) "✓  $label  •  ON" else "$icon  $label  •  OFF"
+                background = if (nowEnabled) selectedActionBackground() else actionBackground()
+                val activeSummary = if (enabledActions.isEmpty()) "Chưa bật chức năng nào." else
+                    "ĐANG BẬT (" + enabledActions.size + "/6): " + enabledActions.joinToString(" • ")
+                adviceCard?.text = activeSummary + "\n\n" + message
                 adviceCard?.visibility = View.VISIBLE
                 root?.let { wm.updateViewLayout(it, params) }
-                if (label == "TƯỚNG") showHeroAssistDialog()
+                if (label == "TƯỚNG" && nowEnabled) showHeroAssistDialog()
             }
         }
         val lp = FrameLayout.LayoutParams(actionButtonWidth, dp(50), gravityFlags).apply {
