@@ -8,6 +8,10 @@ on:
 jobs:
   emulator-smoke:
     runs-on: ubuntu-latest
+    env:
+      # GitHub-hosted Linux runners may not expose KVM; explicitly permit
+      # Android Emulator's slow TCG software CPU mode instead of exiting at boot.
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,13 +33,14 @@ jobs:
       - name: Boot cloud Android phone and test app
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: 28
           target: google_apis
           arch: x86_64
-          profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -cores 8 -memory 6144 -camera-back none -camera-front none
-          emulator-boot-timeout: 900
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
+          emulator-boot-timeout: 1800
           disable-animations: true
+          disable-linux-hw-accel: true
           script: |
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell appops set com.aov.mapassistant SYSTEM_ALERT_WINDOW allow
