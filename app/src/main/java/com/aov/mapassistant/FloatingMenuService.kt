@@ -53,8 +53,12 @@ class FloatingMenuService : Service() {
     override fun onCreate() {
         super.onCreate()
         val filter = android.content.IntentFilter("com.aov.mapassistant.REFRESH_FEATURES")
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(featureRefreshReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        else @Suppress("DEPRECATION") registerReceiver(featureRefreshReceiver, filter)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(featureRefreshReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(featureRefreshReceiver, filter)
+        }
     }
 
     private fun promoteToForeground() {
