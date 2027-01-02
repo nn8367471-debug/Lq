@@ -94,6 +94,7 @@ class SettingsActivity : Activity() {
                 contentDescription = "Bật hoặc tắt $key"
                 setOnCheckedChangeListener { _, checked ->
                     featurePrefs.edit().putBoolean(key, checked).apply()
+                    sendBroadcast(Intent("com.aov.mapassistant.REFRESH_FEATURES").setPackage(packageName))
                 }
             }
             row.addView(toggle)
@@ -111,6 +112,7 @@ class SettingsActivity : Activity() {
                     .setNegativeButton("HỦY", null)
                     .setPositiveButton("XÁC NHẬN") { _, _ ->
                         featurePrefs.edit().clear().apply()
+                        sendBroadcast(Intent("com.aov.mapassistant.REFRESH_FEATURES").setPackage(packageName))
                         recreate()
                     }
                     .show()
