@@ -129,7 +129,7 @@ class FloatingMenuService : Service() {
             clipToOutline = true
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.rgb(25, 12, 55))
+                setColor(Color.rgb(14, 12, 38))
                 setStroke(dp(2), Color.rgb(91, 140, 255))
             }
             clipToOutline = true
@@ -147,7 +147,7 @@ class FloatingMenuService : Service() {
             typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
             gravity = Gravity.CENTER_VERTICAL or Gravity.START
             letterSpacing = 0.07f
-            setTextColor(Color.rgb(232, 213, 255))
+            setTextColor(Color.rgb(220, 245, 255))
             visibility = View.GONE
         }
         hud.addView(header, FrameLayout.LayoutParams(dp(220), dp(38), Gravity.TOP or Gravity.START).apply {
@@ -224,7 +224,7 @@ class FloatingMenuService : Service() {
             setTextColor(Color.WHITE)
             background = actionBackground()
             elevation = dp(8).toFloat()
-            contentDescription = "Thu nhỏ menu về nút AOV AI"
+            contentDescription = "Thu nhỏ menu"
             visibility = View.GONE
             isClickable = true
             isFocusable = false
