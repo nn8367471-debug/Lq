@@ -7,6 +7,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -41,8 +43,19 @@ class FloatingMenuService : Service() {
     private var menuContentWidth = 0
     private var actionButtonWidth = 0
     private val enabledActions = linkedSetOf<String>()
+    private val actionViews = linkedMapOf<String, TextView>()
+    private val featureRefreshReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) { refreshActionStates() }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        val filter = android.content.IntentFilter("com.aov.mapassistant.REFRESH_FEATURES")
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(featureRefreshReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        else @Suppress("DEPRECATION") registerReceiver(featureRefreshReceiver, filter)
+    }
 
     private fun promoteToForeground() {
         val channelId = "aov_floating_hud"
@@ -269,34 +282,23 @@ class FloatingMenuService : Service() {
             contentDescription = label
             isClickable = true
             isFocusable = false
-            val prefs = getSharedPreferences("aov_hud_features", MODE_PRIVATE)
-            val isEnabled = prefs.getBoolean(label, false)
-            if (isEnabled) {
-                enabledActions.add(label)
-                text = "✓  $label  •  ON"
-                background = selectedActionBackground()
-            }
+            actionViews[label] = this
+            refreshActionState(label, this)
             setOnClickListener {
-                // TƯỚNG là mục mở trợ lý, không phải công tắc: luôn mở và giữ menu nổi.
+                val prefs = getSharedPreferences("aov_hud_features", MODE_PRIVATE)
                 if (label == "TƯỚNG") {
-                    adviceCard?.text = "TRỢ LÝ TƯỚNG\\nChọn tướng và tình huống để xem hướng xử lý."
-                    adviceCard?.visibility = View.VISIBLE
-                    openFeature(label)
+                    if (!prefs.getBoolean(label, false)) {
+                        adviceCard?.text = "TRỢ LÝ TƯỚNG ĐANG TẮT\\n\\nMở CÀI ĐẶT MODULE và bật mục TƯỚNG để sử dụng."
+                        adviceCard?.visibility = View.VISIBLE
+                    } else {
+                        openFeature(label)
+                    }
                     return@setOnClickListener
                 }
-                val nowEnabled = if (enabledActions.contains(label)) {
-                    enabledActions.remove(label)
-                    false
-                } else {
-                    enabledActions.add(label)
-                    true
-                }
+                val nowEnabled = !prefs.getBoolean(label, false)
                 prefs.edit().putBoolean(label, nowEnabled).apply()
-                text = if (nowEnabled) "✓  $label  •  ON" else "$icon  $label  •  OFF"
-                background = if (nowEnabled) selectedActionBackground() else actionBackground()
-                val activeSummary = if (enabledActions.isEmpty()) "Chưa bật chức năng nào." else
-                    "ĐANG BẬT (" + enabledActions.size + "/6): " + enabledActions.joinToString(" • ")
-                adviceCard?.text = activeSummary + "\n\n" + message
+                refreshActionStates()
+                adviceCard?.text = if (nowEnabled) "ĐÃ BẬT $label\\n\\n$message" else "ĐÃ TẮT $label\\n\\nBạn có thể bật lại trong menu hoặc phần Cài đặt."
                 adviceCard?.visibility = View.VISIBLE
                 root?.let { wm.updateViewLayout(it, params) }
                 if (nowEnabled) openFeature(label)
@@ -307,6 +309,27 @@ class FloatingMenuService : Service() {
             topMargin = dp(marginY)
         }
         parent.addView(item, lp)
+    }
+
+    private fun refreshActionState(label: String, item: TextView) {
+        val enabled = getSharedPreferences("aov_hud_features", MODE_PRIVATE).getBoolean(label, false)
+        if (enabled) enabledActions.add(label) else enabledActions.remove(label)
+        val icon = when (label) {
+            "BẢN ĐỒ" -> "⌖"
+            "MỤC TIÊU" -> "◈"
+            "GIAO TRANH" -> "⚔"
+            "TƯỚNG" -> "♜"
+            "TRANG BỊ" -> "🛡"
+            else -> "◎"
+        }
+        item.text = if (enabled) "✓  $label  •  ON" else "$icon  $label  •  OFF"
+        item.background = if (enabled) selectedActionBackground() else actionBackground()
+        item.contentDescription = "$label, " + if (enabled) "đang bật" else "đang tắt"
+        item.alpha = if (enabled) 1f else 0.82f
+    }
+
+    private fun refreshActionStates() {
+        actionViews.forEach { (label, item) -> refreshActionState(label, item) }
     }
 
     private fun openFeature(label: String) {
@@ -903,6 +926,9 @@ class FloatingMenuService : Service() {
         setStroke(dp(1), Color.argb(210, 76, 180, 235))
     }
     override fun onDestroy() {
+        try { unregisterReceiver(featureRefreshReceiver) } catch (_: Exception) { }
+        actionViews.clear()
+        enabledActions.clear()
         root?.let { try { wm.removeView(it) } catch (_: Exception) { } }
         objectiveTimer?.cancel()
         objectiveTimer = null
