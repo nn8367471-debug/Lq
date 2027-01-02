@@ -124,12 +124,13 @@ class FloatingMenuService : Service() {
         }, FrameLayout.LayoutParams(expandedMenuWidth, dp(650), Gravity.TOP or Gravity.START))
 
         val avatar = ImageView(this).apply {
-            setImageResource(R.drawable.aov_menu_avatar)
-            scaleType = ImageView.ScaleType.CENTER_CROP
+            setImageResource(R.drawable.ic_launcher_foreground)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            clipToOutline = true
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(Color.rgb(25, 12, 55))
-                setStroke(dp(2), Color.rgb(190, 90, 255))
+                setStroke(dp(2), Color.rgb(91, 140, 255))
             }
             clipToOutline = true
             elevation = dp(7).toFloat()
@@ -252,12 +253,13 @@ class FloatingMenuService : Service() {
         })
 
         val orb = ImageView(this).apply {
-            setImageResource(R.drawable.aov_menu_avatar)
-            scaleType = ImageView.ScaleType.CENTER_CROP
+            setImageResource(R.drawable.ic_launcher_foreground)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            clipToOutline = true
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(Color.rgb(14, 12, 38))
-                setStroke(dp(3), Color.rgb(190, 90, 255))
+                setStroke(dp(3), Color.rgb(66, 183, 255))
             }
             clipToOutline = true
             elevation = dp(10).toFloat()
