@@ -1,6 +1,7 @@
 package com.aov.mapassistant
 
 import android.app.Activity
+import android.content.Intent
 import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.Typeface
