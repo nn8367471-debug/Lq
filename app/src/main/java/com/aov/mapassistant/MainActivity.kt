@@ -167,18 +167,33 @@ class MainActivity : Activity() {
         }
         menu.addView(text("QUICK MENU", 10f, muted, true).apply { setPadding(dp(2), 0, 0, dp(9)) })
         val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val mapTab = tab("MAP", true).apply {
-            setOnClickListener { output.text = "BẢN ĐỒ CHIẾN THUẬT\n\nĐây là sơ đồ minh họa, chưa đọc minimap trực tiếp. Hãy tự đánh dấu vị trí đối thủ vừa lộ diện và ping đường đang nguy hiểm." }
+        val mapTab = tab("MAP", true)
+        val tacticTab = tab("TACTIC", false)
+        val heroTab = tab("HERO", false)
+        val moreTab = tab("MORE", false)
+        val quickTabs = listOf(mapTab, tacticTab, heroTab, moreTab)
+        fun selectQuickTab(index: Int) {
+            quickTabs.forEachIndexed { tabIndex, view ->
+                val selected = tabIndex == index
+                view.setTextColor(if (selected) Color.WHITE else muted)
+                view.background = gradient(
+                    if (selected) Color.rgb(24, 102, 151) else Color.rgb(17, 29, 51),
+                    if (selected) Color.rgb(18, 65, 112) else Color.rgb(12, 21, 39), 10
+                )
+                view.isSelected = selected
+                view.contentDescription = "${view.text}" + if (selected) ", đang chọn" else ", chưa chọn"
+            }
+            output.text = when (index) {
+                0 -> "BẢN ĐỒ CHIẾN THUẬT\n\nĐây là sơ đồ minh họa, chưa đọc minimap trực tiếp. Hãy tự đánh dấu vị trí đối thủ vừa lộ diện và ping đường đang nguy hiểm."
+                1 -> "CHIẾN THUẬT\n\nĐẩy lính trước khi đảo đường. Chỉ tranh mục tiêu khi đủ người, có tầm nhìn và còn kỹ năng quan trọng. Nếu mất dấu nhiều đối thủ, lùi khỏi vùng nguy hiểm."
+                2 -> "TRỢ LÝ TƯỚNG\n\nChọn tướng ở mục HERO SELECTOR bên dưới để xem hướng dẫn riêng về vị trí, kỹ năng và cách phối hợp."
+                else -> "CÔNG CỤ KHÁC\n\nAI Coach hiện chuyển câu hỏi/ảnh sang ChatGPT. Theo dõi đối thủ và vị trí minimap hiện vẫn cần nhập hoặc quan sát thủ công."
+            }
         }
-        val tacticTab = tab("TACTIC", false).apply {
-            setOnClickListener { output.text = "CHIẾN THUẬT\n\nĐẩy lính trước khi đảo đường. Chỉ tranh mục tiêu khi đủ người, có tầm nhìn và còn kỹ năng quan trọng. Nếu mất dấu nhiều đối thủ, lùi khỏi vùng nguy hiểm." }
-        }
-        val heroTab = tab("HERO", false).apply {
-            setOnClickListener { output.text = "TRỢ LÝ TƯỚNG\n\nChọn tướng ở mục HERO SELECTOR bên dưới để xem hướng dẫn riêng về vị trí, kỹ năng và cách phối hợp." }
-        }
-        val moreTab = tab("MORE", false).apply {
-            setOnClickListener { output.text = "CÔNG CỤ KHÁC\n\nAI Coach hiện chuyển câu hỏi/ảnh sang ChatGPT. Theo dõi đối thủ và vị trí minimap hiện vẫn cần nhập hoặc quan sát thủ công." }
-        }
+        mapTab.setOnClickListener { selectQuickTab(0) }
+        tacticTab.setOnClickListener { selectQuickTab(1) }
+        heroTab.setOnClickListener { selectQuickTab(2) }
+        moreTab.setOnClickListener { selectQuickTab(3) }
         tabs.addView(mapTab, weight())
         tabs.addView(tacticTab, weight())
         tabs.addView(heroTab, weight())
